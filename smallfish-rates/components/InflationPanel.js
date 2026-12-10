@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { FALLBACK_RATES } from '@/lib/constants';
+import { shiftMonth } from '@/lib/fred';
 
 const RANGE_MONTHS = { '1M': 1, '3M': 3, '6M': 6, 'YTD': null, '1Y': 12, '2Y': 24, '5Y': 60, 'ALL': null };
 
@@ -22,6 +23,11 @@ export default function InflationPanel({ data }) {
   if (fvTab === 'CORE PCE' && data?.corePce?.length) fullData = data.corePce;
 
   const latest = fullData[fullData.length - 1] || { date: '—', yoy: 0, mom: 0 };
+  // The newest print can lack a YoY/MoM when its comparison month is missing
+  // (no Oct-2025 CPI → BLS/FRED publish no Oct-2026 YoY). Show the latest
+  // AVAILABLE value of each, as FRED does, tagged with its month if older.
+  const latestYoY = lastAvailable(fullData, 'yoy') || latest;
+  const latestMoM = lastAvailable(fullData, 'mom') || latest;
 
   const chartData = useMemo(() => {
     if (!fullData.length) return [];
@@ -40,7 +46,8 @@ export default function InflationPanel({ data }) {
     return computeProjections(fullData);
   }, [projectionType, fullData]);
 
-  const momVal = latest.mom ?? 0;
+  const momVal = Math.round((latestMoM.mom ?? 0) * 10) / 10; // round once; color matches displayed value
+  const yoyVal = latestYoY.yoy ?? 0;
   const momColor = momVal >= 0.4 ? 'var(--red)' : momVal <= 0.2 ? 'var(--green)' : 'var(--amber)';
 
   return (
@@ -62,8 +69,9 @@ export default function InflationPanel({ data }) {
         <span style={{ color: 'var(--dim)' }}>LATEST: <span style={{ color: 'var(--text)' }}>{latest.date}</span></span>
         <span style={{ color: 'var(--dim)' }}>MoM: <span style={{ color: momColor }}>
           {momVal >= 0 ? '+' : ''}{momVal.toFixed(1)}%
-        </span></span>
-        <span style={{ color: 'var(--dim)' }}>YoY: <span style={{ color: 'var(--amber)' }}>{(latest.yoy ?? 0).toFixed(1)}%</span></span>
+        </span>{latestMoM.date !== latest.date && <span style={{ fontSize: 9 }}> ({latestMoM.date})</span>}</span>
+        <span style={{ color: 'var(--dim)' }}>YoY: <span style={{ color: 'var(--amber)' }}>{yoyVal.toFixed(1)}%</span>
+          {latestYoY.date !== latest.date && <span style={{ fontSize: 9 }}> ({latestYoY.date})</span>}</span>
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
@@ -202,27 +210,39 @@ export default function InflationPanel({ data }) {
   );
 }
 
+function lastAvailable(rows, key) {
+  for (let i = rows.length - 1; i >= 0; i--) if (rows[i]?.[key] != null) return rows[i];
+  return null;
+}
+
 function computeProjections(data) {
   if (!data.length) return null;
-  const index = [100];
-  for (let i = 0; i < data.length; i++) {
-    const mom = data[i].mom ?? 0;
-    index.push(index[index.length - 1] * (1 + mom / 100));
+  // Model A on index LEVELS keyed by calendar month, so "12mo prior" is the true
+  // year-ago print even across a missing month (Oct-2025 CPI). Live rows carry
+  // FRED levels; static fallback rows only carry MoM, so chain those instead.
+  const levels = new Map();
+  let idx = 100;
+  for (const d of data) {
+    if (d.value != null) idx = d.value;
+    else if (d.mom != null) idx *= 1 + d.mom / 100;
+    else continue;
+    levels.set(d.date, idx);
   }
+  const last = data[data.length - 1];
+  const lastLevel = levels.get(last.date);
+  if (lastLevel == null) return null;
 
   const projectAt = (monthsAvg) => {
     if (data.length < monthsAvg) return null;
-    const recent = data.slice(-monthsAvg).map(d => d.mom ?? 0);
+    const recent = data.slice(-monthsAvg).map(d => d.mom).filter(v => v != null);
+    if (!recent.length) return null;
     const avgMoM = recent.reduce((a, b) => a + b, 0) / recent.length;
     const projections = [];
-    let projIndex = index[index.length - 1];
+    let projLevel = lastLevel;
     for (let i = 1; i <= 12; i++) {
-      projIndex = projIndex * (1 + avgMoM / 100);
-      const priorIdx = index.length - 1 - 12 + i;
-      const priorIndex = index[priorIdx];
-      if (priorIndex) {
-        projections.push({ monthOffset: i, yoy: (projIndex / priorIndex - 1) * 100 });
-      }
+      projLevel *= 1 + avgMoM / 100;
+      const prior = levels.get(shiftMonth(last.date, i - 12));
+      projections.push({ monthOffset: i, yoy: prior ? (projLevel / prior - 1) * 100 : null });
     }
     return { avgMoM, projections };
   };
@@ -238,21 +258,23 @@ function InflationChart({ data, metric, projectionType, projections, effr }) {
   const showProjection = projectionType === 'MOM_YOY' && metric === 'yoy' && projections;
   const totalPoints = showProjection ? data.length + 12 : data.length;
 
-  const yoySpeed = data.map((d, i) => i > 0 ? (d.yoy ?? 0) - (data[i - 1].yoy ?? 0) : 0);
-  const actualVals = data.map(d => d[metric] ?? 0);
+  // null = no print / no comparison month (e.g. Oct-2025 CPI) → drawn as a gap, like FRED.
+  const yoySpeed = data.map((d, i) =>
+    i > 0 && d.yoy != null && data[i - 1].yoy != null ? d.yoy - data[i - 1].yoy : null);
+  const actualVals = data.map(d => d[metric] ?? null);
 
-  let allVals = [...actualVals];
+  let allVals = actualVals.filter(v => v != null);
   if (metric === 'yoy' && projectionType !== 'YOY_SPEED') allVals.push(2.0);
   if (showProjection) {
     [projections.p1, projections.p2, projections.p3].forEach(p => {
-      if (p?.projections) allVals.push(...p.projections.map(x => x.yoy));
+      if (p?.projections) allVals.push(...p.projections.map(x => x.yoy).filter(v => v != null));
     });
   }
   if (projectionType === 'FF_RATE' && effr != null) allVals.push(effr);
 
   let minV, maxV;
   if (projectionType === 'YOY_SPEED') {
-    const speedAbs = Math.max(0.5, ...yoySpeed.map(Math.abs));
+    const speedAbs = Math.max(0.5, ...yoySpeed.filter(v => v != null).map(Math.abs));
     minV = -speedAbs - 0.1;
     maxV = speedAbs + 0.1;
   } else if (metric === 'mom') {
@@ -271,18 +293,32 @@ function InflationChart({ data, metric, projectionType, projections, effr }) {
   const gridLines = [];
   for (let v = Math.ceil(minV / gridStep) * gridStep; v <= maxV; v += gridStep) gridLines.push(v);
 
-  const actualPts = actualVals.map((v, i) => `${scaleX(i)},${scaleY(v)}`).join(' ');
-  const speedPts = yoySpeed.map((v, i) => `${scaleX(i)},${scaleY(v)}`).join(' ');
-
-  const projLine = (proj) => {
-    if (!proj?.projections?.length) return '';
-    const lastIdx = data.length - 1;
-    const pts = [`${scaleX(lastIdx)},${scaleY(actualVals[lastIdx])}`];
-    proj.projections.forEach((p, j) => {
-      pts.push(`${scaleX(lastIdx + 1 + j)},${scaleY(p.yoy)}`);
+  // Split a series into runs of consecutive non-null points (one polyline each).
+  const runs = (vals, x0 = 0) => {
+    const out = [];
+    let cur = [];
+    vals.forEach((v, i) => {
+      if (v == null) { if (cur.length) out.push(cur); cur = []; }
+      else cur.push([scaleX(x0 + i), scaleY(v)]);
     });
-    return pts.join(' ');
+    if (cur.length) out.push(cur);
+    return out;
   };
+  const pts = (run) => run.map(([x, y]) => `${x},${y}`).join(' ');
+  const actualRuns = runs(actualVals);
+  const speedRuns = runs(yoySpeed);
+
+  // Projection starts at the last actual print (if it has a value), month i at lastIdx + i.
+  const projRuns = (proj) => {
+    if (!proj?.projections?.length) return [];
+    const lastIdx = data.length - 1;
+    const vals = [actualVals[lastIdx]];
+    proj.projections.forEach(p => { vals[p.monthOffset] = p.yoy; });
+    return runs(Array.from(vals, v => v ?? null), lastIdx);
+  };
+
+  let lastI = actualVals.length - 1;
+  while (lastI >= 0 && actualVals[lastI] == null) lastI--;
 
   const showEvery = data.length > 36 ? 6 : data.length > 18 ? 3 : data.length > 6 ? 2 : 1;
 
@@ -318,24 +354,23 @@ function InflationChart({ data, metric, projectionType, projections, effr }) {
           stroke="var(--dim)" strokeWidth={0.5} strokeDasharray="3 3" opacity={0.5} />
       )}
 
-      {projectionType !== 'YOY_SPEED' && (
-        <polygon
-          points={`${scaleX(0)},${scaleY(minV)} ${actualPts} ${scaleX(data.length - 1)},${scaleY(minV)}`}
+      {projectionType !== 'YOY_SPEED' && actualRuns.map(run => (
+        <polygon key={`a${run[0][0]}`}
+          points={`${run[0][0]},${scaleY(minV)} ${pts(run)} ${run[run.length - 1][0]},${scaleY(minV)}`}
           fill="url(#inflFill)"
         />
-      )}
+      ))}
 
-      {projectionType === 'YOY_SPEED' && (
-        <polyline points={speedPts} fill="none" stroke="var(--cyan)" strokeWidth={1.6} />
-      )}
+      {projectionType === 'YOY_SPEED' && speedRuns.map(run => (
+        <polyline key={`s${run[0][0]}`} points={pts(run)} fill="none" stroke="var(--cyan)" strokeWidth={1.6} />
+      ))}
 
-      {showProjection && (
-        <>
-          {projections.p3 && <polyline points={projLine(projections.p3)} fill="none" stroke="var(--green)" strokeWidth={1.4} strokeDasharray="4 2" opacity={0.85} />}
-          {projections.p2 && <polyline points={projLine(projections.p2)} fill="none" stroke="#ff8c00" strokeWidth={1.4} strokeDasharray="4 2" opacity={0.85} />}
-          {projections.p1 && <polyline points={projLine(projections.p1)} fill="none" stroke="var(--cyan)" strokeWidth={1.4} strokeDasharray="4 2" opacity={0.85} />}
-        </>
-      )}
+      {showProjection && [
+        [projections.p3, 'var(--green)'], [projections.p2, '#ff8c00'], [projections.p1, 'var(--cyan)'],
+      ].map(([proj, color]) => projRuns(proj).map(run => (
+        <polyline key={`${color}${run[0][0]}`} points={pts(run)} fill="none" stroke={color}
+          strokeWidth={1.4} strokeDasharray="4 2" opacity={0.85} />
+      )))}
 
       {projectionType === 'FF_RATE' && effr != null && (
         <>
@@ -347,9 +382,9 @@ function InflationChart({ data, metric, projectionType, projections, effr }) {
         </>
       )}
 
-      {projectionType !== 'YOY_SPEED' && (
-        <polyline points={actualPts} fill="none" stroke="var(--amber)" strokeWidth={1.8} />
-      )}
+      {projectionType !== 'YOY_SPEED' && actualRuns.map(run => (
+        <polyline key={`l${run[0][0]}`} points={pts(run)} fill="none" stroke="var(--amber)" strokeWidth={1.8} />
+      ))}
 
       {data.map((d, i) => (
         i % showEvery === 0 && (
@@ -359,12 +394,12 @@ function InflationChart({ data, metric, projectionType, projections, effr }) {
         )
       ))}
 
-      {projectionType !== 'YOY_SPEED' && actualVals.length > 0 && (
+      {projectionType !== 'YOY_SPEED' && lastI >= 0 && (
         <>
-          <circle cx={scaleX(data.length - 1)} cy={scaleY(actualVals[actualVals.length - 1])} r={3} fill="var(--amber)" />
-          <text x={scaleX(data.length - 1) - 5} y={scaleY(actualVals[actualVals.length - 1]) - 6}
+          <circle cx={scaleX(lastI)} cy={scaleY(actualVals[lastI])} r={3} fill="var(--amber)" />
+          <text x={scaleX(lastI) - 5} y={scaleY(actualVals[lastI]) - 6}
             fill="var(--amber)" fontSize={9} textAnchor="end" fontFamily="monospace" fontWeight="bold">
-            {(actualVals[actualVals.length - 1] ?? 0).toFixed(1)}%
+            {actualVals[lastI].toFixed(1)}%
           </text>
         </>
       )}

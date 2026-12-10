@@ -169,25 +169,46 @@ function interpolateRate(curve, monthsOut) {
   return lowerRate + ratio * (upperRate - lowerRate);
 }
 
+/** Shift a 'YYYY-MM' month string by k months. */
+export function shiftMonth(ym, k) {
+  const t = Number(ym.slice(0, 4)) * 12 + Number(ym.slice(5, 7)) - 1 + k;
+  return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, '0')}`;
+}
+
 /**
- * Compute inflation YoY from monthly CPI index values
+ * Compute inflation YoY / MoM (%) from monthly index levels.
+ *
+ * Comparisons are matched by CALENDAR MONTH, never by array position. FRED has
+ * no Oct-2025 CPI (never published after the 2025 shutdown), so a positional
+ * "12 rows back" silently became a 13-month change for Nov-2025 → Oct-2026.
+ *
+ * Returns one row per calendar month: { date: 'YYYY-MM', value, yoy, mom }.
+ * value/yoy/mom are null when the month or its comparison month is missing —
+ * same as FRED's pc1 / pch transformations (e.g. Oct-2026 YoY is unavailable).
+ * Rounded to 4 dp only; the UI rounds for display (no double rounding).
  */
 export function computeInflationYoY(observations) {
   if (!observations || observations.length < 13) return [];
-  const sorted = [...observations].sort((a, b) => a.date.localeCompare(b.date));
-  const results = [];
+  const level = new Map();
+  for (const o of observations) {
+    if (o?.date && o.value != null && isFinite(o.value)) level.set(o.date.slice(0, 7), o.value);
+  }
+  const months = [...level.keys()].sort();
+  if (months.length < 13) return [];
 
-  for (let i = 12; i < sorted.length; i++) {
-    const current = sorted[i].value;
-    const yearAgo = sorted[i - 12].value;
-    const monthPrev = sorted[i - 1].value;
-    if (current && yearAgo && monthPrev) {
-      results.push({
-        date: sorted[i].date.slice(0, 7),
-        yoy: parseFloat((((current - yearAgo) / yearAgo) * 100).toFixed(1)),
-        mom: parseFloat((((current - monthPrev) / monthPrev) * 100).toFixed(2)),
-      });
-    }
+  const pct = (cur, base) =>
+    cur != null && base ? parseFloat((((cur - base) / base) * 100).toFixed(4)) : null;
+
+  const results = [];
+  const last = months[months.length - 1];
+  for (let ym = shiftMonth(months[0], 12); ym <= last; ym = shiftMonth(ym, 1)) {
+    const value = level.get(ym) ?? null;
+    results.push({
+      date: ym,
+      value,
+      yoy: pct(value, level.get(shiftMonth(ym, -12))),
+      mom: pct(value, level.get(shiftMonth(ym, -1))),
+    });
   }
   return results;
 }
