@@ -1,15 +1,23 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 const SUB_TABS = ['DASHBOARD', 'CURVE REGIME', 'LIQUIDITY REGIME', 'REGIME MAP', 'CROSS-ASSET', 'EQUITIES', 'NEWS', 'BRIEFING'];
 
 export default function Header({ onTabChange }) {
   const [activeSub, setActiveSub] = useState('DASHBOARD');
 
-  const now = new Date();
-  const dateStr = now.toISOString().slice(0, 10);
-  const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+  // Clock is set after mount: the page is prerendered at build time, so a time
+  // rendered there never matches the browser's and React discarded the server
+  // HTML on every load (hydration errors #425/#418/#423). Ticks every 30s.
+  const [now, setNow] = useState(null);
+  useEffect(() => {
+    setNow(new Date());
+    const id = setInterval(() => setNow(new Date()), 30000);
+    return () => clearInterval(id);
+  }, []);
+  const dateStr = now ? now.toISOString().slice(0, 10) : '----------';
+  const timeStr = now ? now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }) : '--:--';
 
   return (
     <header style={{ padding: '0 16px' }}>
