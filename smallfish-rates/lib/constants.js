@@ -14,6 +14,15 @@ export const FOMC_MEETINGS = [
   { date: '2027-06-09', label: 'Jun 09', contract: 'FFM7', passed: false },
 ];
 
+// FOMC target-range decisions, used by lib/policy.js to roll the lagged SOFR /
+// EFFR fixings forward on the day of a move. Optional upkeep: add a line after
+// each decision that CHANGES the range; without it the dashboard catches up
+// on its own once FRED posts the new DFEDTARU/L (~1 day later).
+export const FOMC_DECISIONS = [
+  { date: '2026-09-16', effective: '2026-09-17', lower: 3.75, upper: 4.00 }, // +25bp
+  { date: '2026-12-09', effective: '2026-12-10', lower: 4.00, upper: 4.25 }, // +25bp
+];
+
 // Latest dot plot (March 2026 SEP) — median projections
 export const DOT_PLOT = {
   '2026': 3.40,

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { computeInflationYoY } from '@/lib/fred';
-import { FALLBACK_RATES, FALLBACK_CPI, DOT_PLOT } from '@/lib/constants';
+import { policySpot } from '@/lib/policy';
+import { FALLBACK_RATES, FALLBACK_CPI, DOT_PLOT, FOMC_DECISIONS } from '@/lib/constants';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -167,6 +168,8 @@ export async function GET() {
     asOf: fred?.as_of || null,
     lastUpdate: new Date().toISOString(),
     rates,
+    // SOFR / EFFR fixings rolled for FOMC moves they don't include yet (lib/policy.js)
+    policy: policySpot(series, FOMC_DECISIONS),
     cpi: cpiObs?.length ? computeInflationYoY(cpiObs) : FALLBACK_CPI,
     coreCpi: coreCpiObs?.length ? computeInflationYoY(coreCpiObs) : [],
     pce: pceObs?.length ? computeInflationYoY(pceObs) : [],
