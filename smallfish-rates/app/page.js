@@ -88,8 +88,12 @@ export default function Home() {
   };
 
   const rates = fredData?.rates || {};
-  const currentEFFR = rates.EFFR || 3.58;
-  const currentSOFR = rates.SOFR || 3.56;
+  // Spot for STRIP / MEETINGS / metric boxes = last fixing rolled for any FOMC
+  // move it doesn't include yet (FRED fixings lag 1 day) — see lib/policy.js.
+  const policy = fredData?.policy;
+  const currentEFFR = policy?.effr?.spot || rates.EFFR || 3.58;
+  const currentSOFR = policy?.sofr?.spot || rates.SOFR || 3.56;
+  const sofrRoll = policy?.sofr?.adjBp ? policy.sofr : null;
   const sofrLive = (sofrResult?.count || 0) > 0;
   const sofrContracts = sofrResult?.contracts || [];
   const strip = sofrResult?.strip?.length ? sofrResult.strip : FALLBACK_STRIP;
@@ -124,6 +128,12 @@ export default function Home() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, paddingBottom: 8, borderBottom: '1px solid var(--border)', flexWrap: 'wrap' }}>
             <span style={{ fontSize: 14, fontWeight: 'bold', color: 'var(--text)', letterSpacing: 2 }}>US STIR</span>
             <span style={{ color: 'var(--amber)', fontSize: 13, fontWeight: 'bold' }}>SOFR {currentSOFR.toFixed(2)}</span>
+            {sofrRoll && (
+              <span style={{ fontSize: 9, color: 'var(--dim)' }}
+                title={`Last SOFR fixing ${sofrRoll.print.toFixed(2)}% (${sofrRoll.date}) rolled for the FOMC move not yet in it — target range now ${policy.range?.lower.toFixed(2)}–${policy.range?.upper.toFixed(2)}%`}>
+                {sofrRoll.print.toFixed(2)} fix {sofrRoll.date.slice(5)} {sofrRoll.adjBp > 0 ? '+' : ''}{sofrRoll.adjBp}bp FOMC
+              </span>
+            )}
             <div style={{ marginLeft: 'auto', display: 'flex', gap: 2 }}>
               {['MEETINGS', 'STRIP', 'SPREADS'].map(t => (
                 <button key={t} className={`tab-btn ${stirTab === t ? 'active' : ''}`} onClick={() => setStirTab(t)}>{t}</button>

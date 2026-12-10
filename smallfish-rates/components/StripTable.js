@@ -123,7 +123,7 @@ export default function StripTable({strip,sofrLive,sofrLoading,currentSOFR}) {
         </table>
       </div>
       <div style={{marginTop:8,fontSize:9,color:'var(--dim)',display:'flex',gap:10,flexWrap:'wrap'}}>
-        <span>vs SPOT = contract impRate − SOFR spot in bp (negative = below spot = cuts priced)</span>
+        <span>vs SPOT = contract impRate − SOFR spot in bp (negative = below spot = cuts priced) · spot includes FOMC moves not yet in the SOFR fixing</span>
         <span>1D/5D/1M = rate chg in bp | <span style={{color:'var(--green)'}}>green</span>=dovish <span style={{color:'var(--red)'}}>red</span>=hawkish (all bp columns)</span>
         <span>📈 = click for 1Y chart</span>
       </div>
