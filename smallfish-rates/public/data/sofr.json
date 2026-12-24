@@ -9,13 +9,13 @@
       "monthCode": "Z",
       "month": 12,
       "settlementDate": "2026-12-16",
-      "lastPx": 95.6825,
-      "impRate": 4.3175,
-      "volume": 372,
-      "bp1d": -0.0,
-      "bp5d": 0.7,
-      "bp1m": 7.0,
-      "lastDate": "2026-12-23",
+      "lastPx": 95.68,
+      "impRate": 4.32,
+      "volume": 736,
+      "bp1d": 0.2,
+      "bp5d": 1.0,
+      "bp1m": 3.7,
+      "lastDate": "2026-12-24",
       "history": [
         {
           "date": "2026-03-27",
@@ -772,6 +772,10 @@
         {
           "date": "2026-12-23",
           "close": 95.6825
+        },
+        {
+          "date": "2026-12-24",
+          "close": 95.68
         }
       ]
     },
@@ -783,13 +787,13 @@
       "monthCode": "H",
       "month": 3,
       "settlementDate": "2027-03-17",
-      "lastPx": 95.37,
-      "impRate": 4.63,
-      "volume": 4060,
-      "bp1d": -0.5,
-      "bp5d": 5.0,
-      "bp1m": 17.5,
-      "lastDate": "2026-12-23",
+      "lastPx": 95.365,
+      "impRate": 4.635,
+      "volume": 2892,
+      "bp1d": 0.5,
+      "bp5d": 4.5,
+      "bp1m": 13.0,
+      "lastDate": "2026-12-24",
       "history": [
         {
           "date": "2026-03-27",
@@ -1546,6 +1550,10 @@
         {
           "date": "2026-12-23",
           "close": 95.37
+        },
+        {
+          "date": "2026-12-24",
+          "close": 95.365
         }
       ]
     },
@@ -1559,11 +1567,11 @@
       "settlementDate": "2027-06-16",
       "lastPx": 95.215,
       "impRate": 4.785,
-      "volume": 2546,
-      "bp1d": -1.0,
-      "bp5d": 11.0,
-      "bp1m": 23.5,
-      "lastDate": "2026-12-23",
+      "volume": 4351,
+      "bp1d": -0.0,
+      "bp5d": 8.0,
+      "bp1m": 18.5,
+      "lastDate": "2026-12-24",
       "history": [
         {
           "date": "2026-03-27",
@@ -2320,6 +2328,10 @@
         {
           "date": "2026-12-23",
           "close": 95.215
+        },
+        {
+          "date": "2026-12-24",
+          "close": 95.215
         }
       ]
     },
@@ -2331,13 +2343,13 @@
       "monthCode": "U",
       "month": 9,
       "settlementDate": "2027-09-15",
-      "lastPx": 95.2,
-      "impRate": 4.8,
-      "volume": 3395,
-      "bp1d": -1.5,
-      "bp5d": 17.5,
-      "bp1m": 24.0,
-      "lastDate": "2026-12-23",
+      "lastPx": 95.195,
+      "impRate": 4.805,
+      "volume": 3078,
+      "bp1d": 0.5,
+      "bp5d": 14.0,
+      "bp1m": 21.0,
+      "lastDate": "2026-12-24",
       "history": [
         {
           "date": "2026-03-27",
@@ -3094,6 +3106,10 @@
         {
           "date": "2026-12-23",
           "close": 95.2
+        },
+        {
+          "date": "2026-12-24",
+          "close": 95.195
         }
       ]
     },
@@ -3105,13 +3121,13 @@
       "monthCode": "Z",
       "month": 12,
       "settlementDate": "2027-12-15",
-      "lastPx": 95.26,
-      "impRate": 4.74,
-      "volume": 4927,
-      "bp1d": -2.0,
-      "bp5d": 22.0,
-      "bp1m": 23.5,
-      "lastDate": "2026-12-23",
+      "lastPx": 95.245,
+      "impRate": 4.755,
+      "volume": 3029,
+      "bp1d": 1.5,
+      "bp5d": 18.5,
+      "bp1m": 22.5,
+      "lastDate": "2026-12-24",
       "history": [
         {
           "date": "2026-03-27",
@@ -3868,6 +3884,10 @@
         {
           "date": "2026-12-23",
           "close": 95.26
+        },
+        {
+          "date": "2026-12-24",
+          "close": 95.245
         }
       ]
     },
@@ -3879,13 +3899,13 @@
       "monthCode": "H",
       "month": 3,
       "settlementDate": "2028-03-15",
-      "lastPx": 95.34,
-      "impRate": 4.66,
-      "volume": 3932,
-      "bp1d": -2.5,
-      "bp5d": 25.5,
+      "lastPx": 95.33,
+      "impRate": 4.67,
+      "volume": 2171,
+      "bp1d": 1.0,
+      "bp5d": 20.5,
       "bp1m": 21.5,
-      "lastDate": "2026-12-23",
+      "lastDate": "2026-12-24",
       "history": [
         {
           "date": "2026-03-27",
@@ -4642,6 +4662,10 @@
         {
           "date": "2026-12-23",
           "close": 95.34
+        },
+        {
+          "date": "2026-12-24",
+          "close": 95.33
         }
       ]
     },
@@ -4653,13 +4677,13 @@
       "monthCode": "M",
       "month": 6,
       "settlementDate": "2028-06-21",
-      "lastPx": 95.415,
-      "impRate": 4.585,
-      "volume": 2578,
-      "bp1d": -2.0,
-      "bp5d": 26.5,
-      "bp1m": 18.5,
-      "lastDate": "2026-12-23",
+      "lastPx": 95.405,
+      "impRate": 4.595,
+      "volume": 2120,
+      "bp1d": 1.0,
+      "bp5d": 21.5,
+      "bp1m": 20.0,
+      "lastDate": "2026-12-24",
       "history": [
         {
           "date": "2026-03-27",
@@ -5416,6 +5440,10 @@
         {
           "date": "2026-12-23",
           "close": 95.415
+        },
+        {
+          "date": "2026-12-24",
+          "close": 95.405
         }
       ]
     },
@@ -5427,13 +5455,13 @@
       "monthCode": "U",
       "month": 9,
       "settlementDate": "2028-09-20",
-      "lastPx": 95.47,
-      "impRate": 4.53,
-      "volume": 2774,
-      "bp1d": -2.0,
-      "bp5d": 25.5,
-      "bp1m": 15.5,
-      "lastDate": "2026-12-23",
+      "lastPx": 95.46,
+      "impRate": 4.54,
+      "volume": 2111,
+      "bp1d": 1.0,
+      "bp5d": 20.5,
+      "bp1m": 17.5,
+      "lastDate": "2026-12-24",
       "history": [
         {
           "date": "2026-03-27",
@@ -6190,6 +6218,10 @@
         {
           "date": "2026-12-23",
           "close": 95.47
+        },
+        {
+          "date": "2026-12-24",
+          "close": 95.46
         }
       ]
     },
@@ -6201,13 +6233,13 @@
       "monthCode": "Z",
       "month": 12,
       "settlementDate": "2028-12-20",
-      "lastPx": 95.5,
-      "impRate": 4.5,
-      "volume": 4398,
-      "bp1d": -1.5,
-      "bp5d": 24.5,
-      "bp1m": 14.0,
-      "lastDate": "2026-12-23",
+      "lastPx": 95.49,
+      "impRate": 4.51,
+      "volume": 2755,
+      "bp1d": 1.0,
+      "bp5d": 19.5,
+      "bp1m": 16.5,
+      "lastDate": "2026-12-24",
       "history": [
         {
           "date": "2026-03-27",
@@ -6964,6 +6996,10 @@
         {
           "date": "2026-12-23",
           "close": 95.5
+        },
+        {
+          "date": "2026-12-24",
+          "close": 95.49
         }
       ]
     },
@@ -6975,13 +7011,13 @@
       "monthCode": "H",
       "month": 3,
       "settlementDate": "2029-03-21",
-      "lastPx": 95.52,
-      "impRate": 4.48,
-      "volume": 1607,
-      "bp1d": -1.0,
-      "bp5d": 24.0,
-      "bp1m": 12.5,
-      "lastDate": "2026-12-23",
+      "lastPx": 95.515,
+      "impRate": 4.485,
+      "volume": 1218,
+      "bp1d": 0.5,
+      "bp5d": 18.0,
+      "bp1m": 15.0,
+      "lastDate": "2026-12-24",
       "history": [
         {
           "date": "2026-03-27",
@@ -7738,6 +7774,10 @@
         {
           "date": "2026-12-23",
           "close": 95.52
+        },
+        {
+          "date": "2026-12-24",
+          "close": 95.515
         }
       ]
     },
@@ -7749,13 +7789,13 @@
       "monthCode": "M",
       "month": 6,
       "settlementDate": "2029-06-20",
-      "lastPx": 95.53,
-      "impRate": 4.47,
-      "volume": 1462,
-      "bp1d": -0.0,
-      "bp5d": 23.5,
-      "bp1m": 11.5,
-      "lastDate": "2026-12-23",
+      "lastPx": 95.535,
+      "impRate": 4.465,
+      "volume": 1126,
+      "bp1d": -0.5,
+      "bp5d": 16.5,
+      "bp1m": 13.0,
+      "lastDate": "2026-12-24",
       "history": [
         {
           "date": "2026-03-27",
@@ -8512,6 +8552,10 @@
         {
           "date": "2026-12-23",
           "close": 95.53
+        },
+        {
+          "date": "2026-12-24",
+          "close": 95.535
         }
       ]
     },
@@ -8523,13 +8567,13 @@
       "monthCode": "U",
       "month": 9,
       "settlementDate": "2029-09-19",
-      "lastPx": 95.54,
-      "impRate": 4.46,
-      "volume": 1127,
-      "bp1d": -0.0,
-      "bp5d": 22.5,
-      "bp1m": 9.5,
-      "lastDate": "2026-12-23",
+      "lastPx": 95.545,
+      "impRate": 4.455,
+      "volume": 896,
+      "bp1d": -0.5,
+      "bp5d": 15.0,
+      "bp1m": 11.5,
+      "lastDate": "2026-12-24",
       "history": [
         {
           "date": "2026-03-27",
@@ -9286,6 +9330,10 @@
         {
           "date": "2026-12-23",
           "close": 95.54
+        },
+        {
+          "date": "2026-12-24",
+          "close": 95.545
         }
       ]
     },
@@ -9297,13 +9345,13 @@
       "monthCode": "Z",
       "month": 12,
       "settlementDate": "2029-12-19",
-      "lastPx": 95.545,
-      "impRate": 4.455,
-      "volume": 1534,
-      "bp1d": 0.5,
-      "bp5d": 22.0,
-      "bp1m": 8.5,
-      "lastDate": "2026-12-23",
+      "lastPx": 95.55,
+      "impRate": 4.45,
+      "volume": 1254,
+      "bp1d": -0.5,
+      "bp5d": 14.0,
+      "bp1m": 10.5,
+      "lastDate": "2026-12-24",
       "history": [
         {
           "date": "2026-03-27",
@@ -10060,6 +10108,10 @@
         {
           "date": "2026-12-23",
           "close": 95.545
+        },
+        {
+          "date": "2026-12-24",
+          "close": 95.55
         }
       ]
     },
@@ -10071,13 +10123,13 @@
       "monthCode": "H",
       "month": 3,
       "settlementDate": "2030-03-20",
-      "lastPx": 95.54,
-      "impRate": 4.46,
-      "volume": 664,
-      "bp1d": 1.0,
-      "bp5d": 21.5,
-      "bp1m": 7.5,
-      "lastDate": "2026-12-23",
+      "lastPx": 95.55,
+      "impRate": 4.45,
+      "volume": 621,
+      "bp1d": -1.0,
+      "bp5d": 12.5,
+      "bp1m": 9.0,
+      "lastDate": "2026-12-24",
       "history": [
         {
           "date": "2026-03-27",
@@ -10834,6 +10886,10 @@
         {
           "date": "2026-12-23",
           "close": 95.54
+        },
+        {
+          "date": "2026-12-24",
+          "close": 95.55
         }
       ]
     },
@@ -10845,13 +10901,13 @@
       "monthCode": "M",
       "month": 6,
       "settlementDate": "2030-06-19",
-      "lastPx": 95.53,
-      "impRate": 4.47,
-      "volume": 635,
-      "bp1d": 1.0,
-      "bp5d": 21.0,
-      "bp1m": 7.0,
-      "lastDate": "2026-12-23",
+      "lastPx": 95.54,
+      "impRate": 4.46,
+      "volume": 379,
+      "bp1d": -1.0,
+      "bp5d": 12.0,
+      "bp1m": 9.0,
+      "lastDate": "2026-12-24",
       "history": [
         {
           "date": "2026-03-27",
@@ -11608,6 +11664,10 @@
         {
           "date": "2026-12-23",
           "close": 95.53
+        },
+        {
+          "date": "2026-12-24",
+          "close": 95.54
         }
       ]
     },
@@ -11619,13 +11679,13 @@
       "monthCode": "U",
       "month": 9,
       "settlementDate": "2030-09-18",
-      "lastPx": 95.515,
-      "impRate": 4.485,
-      "volume": 449,
-      "bp1d": 1.5,
-      "bp5d": 21.0,
-      "bp1m": 6.5,
-      "lastDate": "2026-12-23",
+      "lastPx": 95.525,
+      "impRate": 4.475,
+      "volume": 374,
+      "bp1d": -1.0,
+      "bp5d": 11.5,
+      "bp1m": 8.0,
+      "lastDate": "2026-12-24",
       "history": [
         {
           "date": "2026-03-27",
@@ -12382,6 +12442,10 @@
         {
           "date": "2026-12-23",
           "close": 95.515
+        },
+        {
+          "date": "2026-12-24",
+          "close": 95.525
         }
       ]
     },
@@ -12393,13 +12457,13 @@
       "monthCode": "Z",
       "month": 12,
       "settlementDate": "2030-12-18",
-      "lastPx": 95.5,
-      "impRate": 4.5,
-      "volume": 361,
-      "bp1d": 1.5,
-      "bp5d": 20.5,
-      "bp1m": 6.0,
-      "lastDate": "2026-12-23",
+      "lastPx": 95.51,
+      "impRate": 4.49,
+      "volume": 475,
+      "bp1d": -1.0,
+      "bp5d": 11.0,
+      "bp1m": 8.0,
+      "lastDate": "2026-12-24",
       "history": [
         {
           "date": "2026-03-27",
@@ -13156,6 +13220,10 @@
         {
           "date": "2026-12-23",
           "close": 95.5
+        },
+        {
+          "date": "2026-12-24",
+          "close": 95.51
         }
       ]
     }
@@ -13172,13 +13240,13 @@
           "monthCode": "Z",
           "month": 12,
           "settlementDate": "2026-12-16",
-          "lastPx": 95.6825,
-          "impRate": 4.3175,
-          "volume": 372,
-          "bp1d": -0.0,
-          "bp5d": 0.7,
-          "bp1m": 7.0,
-          "lastDate": "2026-12-23",
+          "lastPx": 95.68,
+          "impRate": 4.32,
+          "volume": 736,
+          "bp1d": 0.2,
+          "bp5d": 1.0,
+          "bp1m": 3.7,
+          "lastDate": "2026-12-24",
           "history": [
             {
               "date": "2026-03-27",
@@ -13935,6 +14003,10 @@
             {
               "date": "2026-12-23",
               "close": 95.6825
+            },
+            {
+              "date": "2026-12-24",
+              "close": 95.68
             }
           ]
         }
@@ -13951,13 +14023,13 @@
           "monthCode": "H",
           "month": 3,
           "settlementDate": "2027-03-17",
-          "lastPx": 95.37,
-          "impRate": 4.63,
-          "volume": 4060,
-          "bp1d": -0.5,
-          "bp5d": 5.0,
-          "bp1m": 17.5,
-          "lastDate": "2026-12-23",
+          "lastPx": 95.365,
+          "impRate": 4.635,
+          "volume": 2892,
+          "bp1d": 0.5,
+          "bp5d": 4.5,
+          "bp1m": 13.0,
+          "lastDate": "2026-12-24",
           "history": [
             {
               "date": "2026-03-27",
@@ -14714,6 +14786,10 @@
             {
               "date": "2026-12-23",
               "close": 95.37
+            },
+            {
+              "date": "2026-12-24",
+              "close": 95.365
             }
           ]
         },
@@ -14727,11 +14803,11 @@
           "settlementDate": "2027-06-16",
           "lastPx": 95.215,
           "impRate": 4.785,
-          "volume": 2546,
-          "bp1d": -1.0,
-          "bp5d": 11.0,
-          "bp1m": 23.5,
-          "lastDate": "2026-12-23",
+          "volume": 4351,
+          "bp1d": -0.0,
+          "bp5d": 8.0,
+          "bp1m": 18.5,
+          "lastDate": "2026-12-24",
           "history": [
             {
               "date": "2026-03-27",
@@ -15488,6 +15564,10 @@
             {
               "date": "2026-12-23",
               "close": 95.215
+            },
+            {
+              "date": "2026-12-24",
+              "close": 95.215
             }
           ]
         },
@@ -15499,13 +15579,13 @@
           "monthCode": "U",
           "month": 9,
           "settlementDate": "2027-09-15",
-          "lastPx": 95.2,
-          "impRate": 4.8,
-          "volume": 3395,
-          "bp1d": -1.5,
-          "bp5d": 17.5,
-          "bp1m": 24.0,
-          "lastDate": "2026-12-23",
+          "lastPx": 95.195,
+          "impRate": 4.805,
+          "volume": 3078,
+          "bp1d": 0.5,
+          "bp5d": 14.0,
+          "bp1m": 21.0,
+          "lastDate": "2026-12-24",
           "history": [
             {
               "date": "2026-03-27",
@@ -16262,6 +16342,10 @@
             {
               "date": "2026-12-23",
               "close": 95.2
+            },
+            {
+              "date": "2026-12-24",
+              "close": 95.195
             }
           ]
         },
@@ -16273,13 +16357,13 @@
           "monthCode": "Z",
           "month": 12,
           "settlementDate": "2027-12-15",
-          "lastPx": 95.26,
-          "impRate": 4.74,
-          "volume": 4927,
-          "bp1d": -2.0,
-          "bp5d": 22.0,
-          "bp1m": 23.5,
-          "lastDate": "2026-12-23",
+          "lastPx": 95.245,
+          "impRate": 4.755,
+          "volume": 3029,
+          "bp1d": 1.5,
+          "bp5d": 18.5,
+          "bp1m": 22.5,
+          "lastDate": "2026-12-24",
           "history": [
             {
               "date": "2026-03-27",
@@ -17036,6 +17120,10 @@
             {
               "date": "2026-12-23",
               "close": 95.26
+            },
+            {
+              "date": "2026-12-24",
+              "close": 95.245
             }
           ]
         }
@@ -17052,13 +17140,13 @@
           "monthCode": "H",
           "month": 3,
           "settlementDate": "2028-03-15",
-          "lastPx": 95.34,
-          "impRate": 4.66,
-          "volume": 3932,
-          "bp1d": -2.5,
-          "bp5d": 25.5,
+          "lastPx": 95.33,
+          "impRate": 4.67,
+          "volume": 2171,
+          "bp1d": 1.0,
+          "bp5d": 20.5,
           "bp1m": 21.5,
-          "lastDate": "2026-12-23",
+          "lastDate": "2026-12-24",
           "history": [
             {
               "date": "2026-03-27",
@@ -17815,6 +17903,10 @@
             {
               "date": "2026-12-23",
               "close": 95.34
+            },
+            {
+              "date": "2026-12-24",
+              "close": 95.33
             }
           ]
         },
@@ -17826,13 +17918,13 @@
           "monthCode": "M",
           "month": 6,
           "settlementDate": "2028-06-21",
-          "lastPx": 95.415,
-          "impRate": 4.585,
-          "volume": 2578,
-          "bp1d": -2.0,
-          "bp5d": 26.5,
-          "bp1m": 18.5,
-          "lastDate": "2026-12-23",
+          "lastPx": 95.405,
+          "impRate": 4.595,
+          "volume": 2120,
+          "bp1d": 1.0,
+          "bp5d": 21.5,
+          "bp1m": 20.0,
+          "lastDate": "2026-12-24",
           "history": [
             {
               "date": "2026-03-27",
@@ -18589,6 +18681,10 @@
             {
               "date": "2026-12-23",
               "close": 95.415
+            },
+            {
+              "date": "2026-12-24",
+              "close": 95.405
             }
           ]
         },
@@ -18600,13 +18696,13 @@
           "monthCode": "U",
           "month": 9,
           "settlementDate": "2028-09-20",
-          "lastPx": 95.47,
-          "impRate": 4.53,
-          "volume": 2774,
-          "bp1d": -2.0,
-          "bp5d": 25.5,
-          "bp1m": 15.5,
-          "lastDate": "2026-12-23",
+          "lastPx": 95.46,
+          "impRate": 4.54,
+          "volume": 2111,
+          "bp1d": 1.0,
+          "bp5d": 20.5,
+          "bp1m": 17.5,
+          "lastDate": "2026-12-24",
           "history": [
             {
               "date": "2026-03-27",
@@ -19363,6 +19459,10 @@
             {
               "date": "2026-12-23",
               "close": 95.47
+            },
+            {
+              "date": "2026-12-24",
+              "close": 95.46
             }
           ]
         },
@@ -19374,13 +19474,13 @@
           "monthCode": "Z",
           "month": 12,
           "settlementDate": "2028-12-20",
-          "lastPx": 95.5,
-          "impRate": 4.5,
-          "volume": 4398,
-          "bp1d": -1.5,
-          "bp5d": 24.5,
-          "bp1m": 14.0,
-          "lastDate": "2026-12-23",
+          "lastPx": 95.49,
+          "impRate": 4.51,
+          "volume": 2755,
+          "bp1d": 1.0,
+          "bp5d": 19.5,
+          "bp1m": 16.5,
+          "lastDate": "2026-12-24",
           "history": [
             {
               "date": "2026-03-27",
@@ -20137,6 +20237,10 @@
             {
               "date": "2026-12-23",
               "close": 95.5
+            },
+            {
+              "date": "2026-12-24",
+              "close": 95.49
             }
           ]
         }
@@ -20153,13 +20257,13 @@
           "monthCode": "H",
           "month": 3,
           "settlementDate": "2029-03-21",
-          "lastPx": 95.52,
-          "impRate": 4.48,
-          "volume": 1607,
-          "bp1d": -1.0,
-          "bp5d": 24.0,
-          "bp1m": 12.5,
-          "lastDate": "2026-12-23",
+          "lastPx": 95.515,
+          "impRate": 4.485,
+          "volume": 1218,
+          "bp1d": 0.5,
+          "bp5d": 18.0,
+          "bp1m": 15.0,
+          "lastDate": "2026-12-24",
           "history": [
             {
               "date": "2026-03-27",
@@ -20916,6 +21020,10 @@
             {
               "date": "2026-12-23",
               "close": 95.52
+            },
+            {
+              "date": "2026-12-24",
+              "close": 95.515
             }
           ]
         },
@@ -20927,13 +21035,13 @@
           "monthCode": "M",
           "month": 6,
           "settlementDate": "2029-06-20",
-          "lastPx": 95.53,
-          "impRate": 4.47,
-          "volume": 1462,
-          "bp1d": -0.0,
-          "bp5d": 23.5,
-          "bp1m": 11.5,
-          "lastDate": "2026-12-23",
+          "lastPx": 95.535,
+          "impRate": 4.465,
+          "volume": 1126,
+          "bp1d": -0.5,
+          "bp5d": 16.5,
+          "bp1m": 13.0,
+          "lastDate": "2026-12-24",
           "history": [
             {
               "date": "2026-03-27",
@@ -21690,6 +21798,10 @@
             {
               "date": "2026-12-23",
               "close": 95.53
+            },
+            {
+              "date": "2026-12-24",
+              "close": 95.535
             }
           ]
         },
@@ -21701,13 +21813,13 @@
           "monthCode": "U",
           "month": 9,
           "settlementDate": "2029-09-19",
-          "lastPx": 95.54,
-          "impRate": 4.46,
-          "volume": 1127,
-          "bp1d": -0.0,
-          "bp5d": 22.5,
-          "bp1m": 9.5,
-          "lastDate": "2026-12-23",
+          "lastPx": 95.545,
+          "impRate": 4.455,
+          "volume": 896,
+          "bp1d": -0.5,
+          "bp5d": 15.0,
+          "bp1m": 11.5,
+          "lastDate": "2026-12-24",
           "history": [
             {
               "date": "2026-03-27",
@@ -22464,6 +22576,10 @@
             {
               "date": "2026-12-23",
               "close": 95.54
+            },
+            {
+              "date": "2026-12-24",
+              "close": 95.545
             }
           ]
         },
@@ -22475,13 +22591,13 @@
           "monthCode": "Z",
           "month": 12,
           "settlementDate": "2029-12-19",
-          "lastPx": 95.545,
-          "impRate": 4.455,
-          "volume": 1534,
-          "bp1d": 0.5,
-          "bp5d": 22.0,
-          "bp1m": 8.5,
-          "lastDate": "2026-12-23",
+          "lastPx": 95.55,
+          "impRate": 4.45,
+          "volume": 1254,
+          "bp1d": -0.5,
+          "bp5d": 14.0,
+          "bp1m": 10.5,
+          "lastDate": "2026-12-24",
           "history": [
             {
               "date": "2026-03-27",
@@ -23238,6 +23354,10 @@
             {
               "date": "2026-12-23",
               "close": 95.545
+            },
+            {
+              "date": "2026-12-24",
+              "close": 95.55
             }
           ]
         }
@@ -23254,13 +23374,13 @@
           "monthCode": "H",
           "month": 3,
           "settlementDate": "2030-03-20",
-          "lastPx": 95.54,
-          "impRate": 4.46,
-          "volume": 664,
-          "bp1d": 1.0,
-          "bp5d": 21.5,
-          "bp1m": 7.5,
-          "lastDate": "2026-12-23",
+          "lastPx": 95.55,
+          "impRate": 4.45,
+          "volume": 621,
+          "bp1d": -1.0,
+          "bp5d": 12.5,
+          "bp1m": 9.0,
+          "lastDate": "2026-12-24",
           "history": [
             {
               "date": "2026-03-27",
@@ -24017,6 +24137,10 @@
             {
               "date": "2026-12-23",
               "close": 95.54
+            },
+            {
+              "date": "2026-12-24",
+              "close": 95.55
             }
           ]
         },
@@ -24028,13 +24152,13 @@
           "monthCode": "M",
           "month": 6,
           "settlementDate": "2030-06-19",
-          "lastPx": 95.53,
-          "impRate": 4.47,
-          "volume": 635,
-          "bp1d": 1.0,
-          "bp5d": 21.0,
-          "bp1m": 7.0,
-          "lastDate": "2026-12-23",
+          "lastPx": 95.54,
+          "impRate": 4.46,
+          "volume": 379,
+          "bp1d": -1.0,
+          "bp5d": 12.0,
+          "bp1m": 9.0,
+          "lastDate": "2026-12-24",
           "history": [
             {
               "date": "2026-03-27",
@@ -24791,6 +24915,10 @@
             {
               "date": "2026-12-23",
               "close": 95.53
+            },
+            {
+              "date": "2026-12-24",
+              "close": 95.54
             }
           ]
         },
@@ -24802,13 +24930,13 @@
           "monthCode": "U",
           "month": 9,
           "settlementDate": "2030-09-18",
-          "lastPx": 95.515,
-          "impRate": 4.485,
-          "volume": 449,
-          "bp1d": 1.5,
-          "bp5d": 21.0,
-          "bp1m": 6.5,
-          "lastDate": "2026-12-23",
+          "lastPx": 95.525,
+          "impRate": 4.475,
+          "volume": 374,
+          "bp1d": -1.0,
+          "bp5d": 11.5,
+          "bp1m": 8.0,
+          "lastDate": "2026-12-24",
           "history": [
             {
               "date": "2026-03-27",
@@ -25565,6 +25693,10 @@
             {
               "date": "2026-12-23",
               "close": 95.515
+            },
+            {
+              "date": "2026-12-24",
+              "close": 95.525
             }
           ]
         },
@@ -25576,13 +25708,13 @@
           "monthCode": "Z",
           "month": 12,
           "settlementDate": "2030-12-18",
-          "lastPx": 95.5,
-          "impRate": 4.5,
-          "volume": 361,
-          "bp1d": 1.5,
-          "bp5d": 20.5,
-          "bp1m": 6.0,
-          "lastDate": "2026-12-23",
+          "lastPx": 95.51,
+          "impRate": 4.49,
+          "volume": 475,
+          "bp1d": -1.0,
+          "bp5d": 11.0,
+          "bp1m": 8.0,
+          "lastDate": "2026-12-24",
           "history": [
             {
               "date": "2026-03-27",
@@ -26339,12 +26471,16 @@
             {
               "date": "2026-12-23",
               "close": 95.5
+            },
+            {
+              "date": "2026-12-24",
+              "close": 95.51
             }
           ]
         }
       ]
     }
   ],
-  "timestamp": "2026-12-23T01:59:12.764236",
-  "historyDays": 189
+  "timestamp": "2026-12-24T02:16:59.736354",
+  "historyDays": 190
 }
