@@ -1,65 +1,40 @@
 'use client';
-import { useState } from 'react';
 
-const YC = {
-  2026: { bg: 'rgba(255,82,82,0.06)', border: 'rgba(255,82,82,0.15)', accent: '#ff5252' },
-  2027: { bg: 'rgba(240,184,0,0.06)', border: 'rgba(240,184,0,0.15)', accent: '#f0b800' },
-  2028: { bg: 'rgba(0,188,212,0.06)', border: 'rgba(0,188,212,0.15)', accent: '#00bcd4' },
-  2029: { bg: 'rgba(0,200,83,0.06)', border: 'rgba(0,200,83,0.15)', accent: '#00c853' },
-  2030: { bg: 'rgba(156,39,176,0.06)', border: 'rgba(156,39,176,0.15)', accent: '#9c27b0' },
-};
-const DY = { bg: 'transparent', border: 'var(--border)', accent: 'var(--dim)' };
-function ht(bp,mx){if(bp==null||Math.abs(bp)<0.3)return'transparent';const i=Math.min(Math.abs(bp)/(mx||1),1);return bp>0?`rgba(255,82,82,${(i*.4).toFixed(2)})`:`rgba(0,200,83,${(i*.4).toFixed(2)})`;}
-function bc(bp){return bp==null||Math.abs(bp)<0.3?'var(--dim)':bp>0?'var(--red)':'var(--green)';}
+import { Fragment, useState } from 'react';
+import { TimeChart } from '@/taillight/chart.jsx';
+import { Chevron, Dialog, Empty, Loading, Note, Signal } from '@/taillight/ui.jsx';
+import { day, slate } from '@/taillight/tokens.js';
+
 function fb(bp){if(bp==null)return'—';if(Math.abs(bp)<0.05)return'0.0';return`${bp>0?'+':''}${bp.toFixed(1)}`;}
 function fv(v){if(!v)return'—';if(v>=1e6)return`${(v/1e6).toFixed(1)}M`;if(v>=1e3)return`${Math.round(v/1e3)}K`;return String(v);}
+/** The larger the move, the lighter the ground; the sign and the weight of the figure say which way. */
+function ground(bp,mx){return bp==null||Math.abs(bp)<0.3?undefined:slate(0.05+0.45*Math.min(Math.abs(bp)/(mx||1),1));}
+function tone(bp){return bp==null||Math.abs(bp)<0.3?'dim':bp>0?'up':'down';}
 
 function ChartPopup({c, onClose, sofr}) {
   const h1y = c.history1y || c.history;
   if (!h1y || h1y.length < 5) return null;
-  const W=640,H=360,P={t:30,r:55,b:40,l:55};
-  const CW=W-P.l-P.r,CH=H-P.t-P.b;
   const pr=h1y.map(p=>p.close);
   const mn=Math.floor(Math.min(...pr)*4)/4-.125,mx=Math.ceil(Math.max(...pr)*4)/4+.125;
-  const sx=i=>P.l+(i/(h1y.length-1))*CW;
-  const sy=v=>P.t+((v-mn)/(mx-mn))*CH;
-  const spx=100-(sofr||3.63);
+  const spot=sofr||3.63;
   const last=h1y[h1y.length-1];
   const ir=(100-last.close).toFixed(3);
-  const pts=h1y.map((p,i)=>`${sx(i)},${sy(p.close)}`).join(' ');
-  const lvs=[{l:'+75bp cut',d:.75,c:'#00c853'},{l:'+50bp cut',d:.50,c:'#00c853'},{l:'+25bp cut',d:.25,c:'#00c853'},{l:'SOFR SPOT',d:0,c:'#f0b800'},{l:'-25bp hike',d:-.25,c:'#ff5252'},{l:'-50bp hike',d:-.50,c:'#ff5252'},{l:'-75bp hike',d:-.75,c:'#ff5252'}];
-  const gr=[];for(let v=Math.ceil(mn/.25)*.25;v<=mx;v+=.25)gr.push(v);
-  const ml=[];let lm='';h1y.forEach((p,i)=>{const m=p.date.slice(0,7);if(m!==lm){ml.push({i,l:p.date.slice(2,7)});lm=m;}});
-  const yc=YC[c.year]||DY;
-
+  // drawn as a rate, so that hikes point up; the price is in the reading and at the top
+  const levels=[[-.75,'75bp cut'],[-.5,'50bp cut'],[-.25,'25bp cut'],[0,`SOFR spot ${spot.toFixed(2)}%`],[.25,'25bp hike'],[.5,'50bp hike'],[.75,'75bp hike']]
+    .map(([d,label])=>({y:spot+d,label,tone:d===0?'text':'g3'})).filter(l=>l.y>=100-mx&&l.y<=100-mn);
   return(
-    <div style={{position:'fixed',top:0,left:0,right:0,bottom:0,background:'rgba(0,0,0,0.85)',zIndex:1000,display:'flex',alignItems:'center',justifyContent:'center'}} onClick={onClose}>
-      <div style={{background:'#0d0f14',border:'1px solid #1a1d26',borderRadius:6,padding:20,maxWidth:700,width:'95%'}} onClick={e=>e.stopPropagation()}>
-        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:12}}>
-          <div><span style={{fontSize:16,fontWeight:'bold',color:yc.accent}}>{c.ticker}</span><span style={{color:'#5a5e6a',marginLeft:8,fontSize:12}}>{c.label} | Settles: {c.settlementDate}</span></div>
-          <div style={{textAlign:'right'}}><div style={{fontSize:14,color:'#f0b800',fontWeight:'bold'}}>{last.close.toFixed(3)} → {ir}%</div>
-            <button onClick={onClose} style={{background:'transparent',border:'1px solid #1a1d26',color:'#5a5e6a',padding:'2px 10px',cursor:'pointer',fontFamily:'inherit',fontSize:10,borderRadius:2,marginTop:4}}>ESC ×</button></div>
-        </div>
-        <svg viewBox={`0 0 ${W} ${H}`} style={{width:'100%'}}>
-          <defs><linearGradient id="cf2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#f0b800" stopOpacity="0.15"/><stop offset="100%" stopColor="#f0b800" stopOpacity="0.01"/></linearGradient></defs>
-          {gr.map(v=>(<g key={v}><line x1={P.l} y1={sy(v)} x2={W-P.r} y2={sy(v)} stroke="#1a1d26" strokeWidth={.5}/><text x={P.l-5} y={sy(v)+3} fill="#5a5e6a" fontSize={9} textAnchor="end" fontFamily="monospace">{v.toFixed(2)}</text><text x={W-P.r+5} y={sy(v)+3} fill="#5a5e6a" fontSize={8} fontFamily="monospace">{(100-v).toFixed(2)}%</text></g>))}
-          {lvs.map(lv=>{const px=spx+lv.d;if(px<mn||px>mx)return null;return(<g key={lv.l}><line x1={P.l} y1={sy(px)} x2={W-P.r} y2={sy(px)} stroke={lv.c} strokeWidth={lv.d===0?1.5:1} strokeDasharray={lv.d===0?'0':'6 3'} opacity={.7}/><text x={W-P.r+5} y={sy(px)+3} fill={lv.c} fontSize={7} fontFamily="monospace">{lv.l}</text></g>);})}
-          {ml.filter((_,i)=>i%2===0).map(m=>(<text key={m.i} x={sx(m.i)} y={H-8} fill="#5a5e6a" fontSize={8} textAnchor="middle" fontFamily="monospace">{m.l}</text>))}
-          <polygon points={`${sx(0)},${sy(mx)} ${pts} ${sx(h1y.length-1)},${sy(mx)}`} fill="url(#cf2)"/>
-          <polyline points={pts} fill="none" stroke="#f0b800" strokeWidth={1.8}/>
-          <circle cx={sx(h1y.length-1)} cy={sy(last.close)} r={4} fill="#f0b800"/>
-        </svg>
-        <div style={{display:'flex',gap:14,marginTop:8,fontSize:9,color:'#5a5e6a',flexWrap:'wrap'}}>
-          <span>Left: Price | Right: Rate</span><span style={{color:'#00c853'}}>— — Cut levels</span><span style={{color:'#f0b800'}}>━━ SOFR Spot</span><span style={{color:'#ff5252'}}>— — Hike levels</span>
-        </div>
-      </div>
-    </div>
+    <Dialog title={c.ticker} sub={`${c.label}, settles ${day(c.settlementDate)}`} width={820} onClose={onClose} aside={<span className="tl-sub">Price <b className="tl-num">{last.close.toFixed(3)}</b>, rate <b className="tl-num">{ir}%</b></span>}>
+      <TimeChart dates={h1y.map(p=>p.date)} height={400} label={`${c.ticker}, implied rate over one year`}
+        panels={[{domain:[100-mx,100-mn],format:v=>`${v.toFixed(2)}%`,count:6,rules:levels,lines:[{name:'Rate',values:h1y.map(p=>100-p.close),tone:'light',fish:true,area:.06,from:100-mx,end:`${ir}%`}]}]}
+        tip={i=>({head:day(h1y[i].date),rows:[['Rate',`${(100-h1y[i].close).toFixed(3)}%`,true],['Price',h1y[i].close.toFixed(3)]]})} />
+      <Note>The dashed lines are the moves of the Fed counted from the SOFR spot, in steps of 25bp.</Note>
+    </Dialog>
   );
 }
 
 export default function StripTable({strip,sofrLive,sofrLoading,currentSOFR}) {
   const [chartC,setChartC]=useState(null);
-  if(!strip?.length)return<div style={{color:'var(--dim)',padding:20}}>{sofrLoading?'Loading SOFR futures from Yahoo Finance...':'No data'}</div>;
+  if(!strip?.length)return sofrLoading?<Loading>Fetching the SOFR futures from Yahoo Finance</Loading>:<Empty title="No futures to show">Yahoo Finance sent no contracts.</Empty>;
 
   const all=strip.flatMap(g=>g.contracts);
   const sofr0=currentSOFR||all[0]?.impRate||3.63;
@@ -71,63 +46,46 @@ export default function StripTable({strip,sofrLive,sofrLoading,currentSOFR}) {
   const m1m=Math.max(5,...all.map(c=>Math.abs(c.bp1m??0)));
   const mCut=Math.max(1,...all.map(c=>Math.abs((sofr0-c.impRate)*100)));
   const mVol=Math.max(1,...all.map(c=>c.volume||0));
+  const cell=(bp,mx)=><td className={`r ${tone(bp)} move`}><span style={{background:ground(bp,mx)}}>{fb(bp)}</span></td>;
 
   return(
     <div>
       {chartC&&<ChartPopup c={chartC} onClose={()=>setChartC(null)} sofr={sofr0}/>}
-      <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:10,flexWrap:'wrap'}}>
-        <span style={{fontSize:11,color:'var(--dim)',letterSpacing:1}}>SOFR STRIP — {all.length} CONTRACTS</span>
-        <span style={{fontSize:9,padding:'2px 6px',borderRadius:2,background:sofrLive?'rgba(0,200,83,0.15)':sofrLoading?'rgba(240,184,0,0.15)':'rgba(255,82,82,0.1)',color:sofrLive?'var(--green)':sofrLoading?'var(--amber)':'var(--red)'}}>
-          {sofrLoading?'◌ LOADING':sofrLive?'● YAHOO LIVE':'○ FALLBACK'}
-        </span>
+      <div className="tl-sec-head">
+        <h3 className="tl-h3">SOFR strip <span className="tl-sub">{all.length} contracts</span></h3>
+        <Signal kind={sofrLoading?'busy':sofrLive?'on':'ring'}>{sofrLoading?'Loading':sofrLive?'Live from Yahoo':'Fallback figures'}</Signal>
       </div>
-      <div style={{display:'flex',gap:16,marginBottom:10,padding:'6px 8px',background:'var(--bg)',border:'1px solid var(--border)',borderRadius:2,fontSize:11}}>
-        <span style={{color:'var(--dim)'}}>TERMINAL: <span style={{color:'var(--green)',fontWeight:'bold'}}>{terminal.toFixed(3)}%</span></span>
-        <span style={{color:'var(--dim)'}}>{termC?.ticker} | {termC?.label}</span>
-        <span style={{color:'var(--dim)'}}>MTG→TERM: <span style={{color:parseFloat(termSp)>0?'var(--red)':'var(--green)',fontWeight:'bold'}}>{parseFloat(termSp)>0?'+':''}{termSp}bp</span></span>
-      </div>
-      <div style={{overflowX:'auto',maxHeight:460,overflowY:'auto'}}>
-        <table style={{width:'100%',borderCollapse:'collapse',fontSize:11}}>
+      <p className="tl-body" style={{marginBottom:10}}>Terminal <b className="tl-num">{terminal.toFixed(3)}%</b> in {termC?.ticker}{termC?.label?`, ${termC.label}`:''}: <b className="tl-num">{parseFloat(termSp)>0?'+':''}{termSp}bp</b> from the spot.</p>
+      <div className="tl-scroll" style={{maxHeight:470}}>
+        <table className="tl-table stick tight">
           <thead><tr>
-            {['CONTRACT','LAST PX','IMP RATE','vs SPOT','1D bp','5D bp','1M bp','VOLUME'].map((h,i)=>(
-              <th key={h} style={{textAlign:i>0?'right':'left',padding:'6px 6px',fontSize:9,color:'var(--dim)',letterSpacing:1,borderBottom:'1px solid var(--border)',position:'sticky',top:0,background:'var(--card)',zIndex:1,whiteSpace:'nowrap'}}>{h}</th>
-            ))}
+            {['Contract','Last price','Implied rate','To spot','1 day','5 days','1 month','Volume'].map((h,i)=><th key={h} scope="col" className={i>0?'r':undefined}>{h}</th>)}<th aria-label="Chart" />
           </tr></thead>
           <tbody>
-            {strip.map(group=>{const yc=YC[group.year]||DY;return(
+            {strip.map(group=>(
               <Fragment key={group.year}>
-                <tr><td colSpan={8} style={{padding:'8px 6px 4px',color:yc.accent,fontWeight:'bold',fontSize:12,borderBottom:`1px solid ${yc.border}`,borderLeft:`3px solid ${yc.accent}`,background:yc.bg}}>{group.year}</td></tr>
+                <tr className="group"><th colSpan={9} scope="colgroup">{group.year}</th></tr>
                 {group.contracts.map(c=>{
                   const bps=(c.impRate-sofr0)*100;
                   const hasChart=(c.history1y||c.history)&&(c.history1y||c.history).length>5;
                   const volPct=mVol>0?((c.volume||0)/mVol)*100:0;
                   return(
-                    <tr key={c.ticker} className="data-row" style={{borderBottom:`1px solid ${yc.border}`,borderLeft:`3px solid ${yc.accent}`,background:yc.bg,cursor:hasChart?'pointer':'default'}} onClick={()=>hasChart&&setChartC(c)}>
-                      <td style={{padding:'5px 6px'}}><span style={{color:yc.accent,fontWeight:'bold'}}>{c.ticker}</span><span style={{color:'var(--dim)',marginLeft:5,fontSize:10}}>{c.label}</span>{hasChart&&<span style={{marginLeft:4,fontSize:9}}>📈</span>}</td>
-                      <td style={{padding:'5px 6px',textAlign:'right'}}>{c.lastPx?.toFixed(3)||'—'}</td>
-                      <td style={{padding:'5px 6px',textAlign:'right',color:'var(--amber)',fontWeight:'bold'}}>{c.impRate?.toFixed(3)||'—'}</td>
-                      <td style={{padding:'5px 6px',textAlign:'right',color:bc(bps),fontWeight:Math.abs(bps)>5?'bold':'normal',background:ht(bps,mCut)}}>{fb(bps)}</td>
-                      <td style={{padding:'5px 6px',textAlign:'right',color:bc(c.bp1d),fontWeight:c.bp1d!=null&&Math.abs(c.bp1d)>1?'bold':'normal',background:ht(c.bp1d,m1d)}}>{fb(c.bp1d)}</td>
-                      <td style={{padding:'5px 6px',textAlign:'right',color:bc(c.bp5d),fontWeight:c.bp5d!=null&&Math.abs(c.bp5d)>2?'bold':'normal',background:ht(c.bp5d,m5d)}}>{fb(c.bp5d)}</td>
-                      <td style={{padding:'5px 6px',textAlign:'right',color:bc(c.bp1m),fontWeight:c.bp1m!=null&&Math.abs(c.bp1m)>3?'bold':'normal',background:ht(c.bp1m,m1m)}}>{fb(c.bp1m)}</td>
-                      <td style={{padding:'5px 6px',textAlign:'right',position:'relative',minWidth:80}}>
-                        <div style={{position:'absolute',top:2,bottom:2,right:0,width:`${volPct}%`,background:'rgba(0,188,212,0.15)',borderRadius:'2px 0 0 2px'}}/>
-                        <span style={{position:'relative',zIndex:1,color:'var(--dim)',fontSize:10}}>{fv(c.volume)}</span>
-                      </td>
+                    <tr key={c.ticker} className={`${hasChart?'pick':''} ${c===termC?'lit':''}`} onClick={()=>hasChart&&setChartC(c)}>
+                      <th scope="row" style={{whiteSpace:'nowrap'}}>{hasChart?<button type="button" style={{fontWeight:'inherit'}} aria-label={`${c.ticker}, one-year chart`}>{c.ticker}</button>:c.ticker}<span className="tl-sub" style={{marginLeft:9}}>{c.label||c.month}</span></th>
+                      <td className="r">{c.lastPx?.toFixed(3)||'—'}</td>
+                      <td className="r up">{c.impRate?.toFixed(3)||'—'}</td>
+                      {cell(bps,mCut)}{cell(c.bp1d,m1d)}{cell(c.bp5d,m5d)}{cell(c.bp1m,m1m)}
+                      <td className="r dim volume"><span style={{width:`${volPct}%`}}/><b>{fv(c.volume)}</b></td>
+                      <td>{hasChart&&<Chevron/>}</td>
                     </tr>
                   );
                 })}
               </Fragment>
-            );})}
+            ))}
           </tbody>
         </table>
       </div>
-      <div style={{marginTop:8,fontSize:9,color:'var(--dim)',display:'flex',gap:10,flexWrap:'wrap'}}>
-        <span>vs SPOT = contract impRate − SOFR spot in bp (negative = below spot = cuts priced) · spot includes FOMC moves not yet in the SOFR fixing</span>
-        <span>1D/5D/1M = rate chg in bp | <span style={{color:'var(--green)'}}>green</span>=dovish <span style={{color:'var(--red)'}}>red</span>=hawkish (all bp columns)</span>
-        <span>📈 = click for 1Y chart</span>
-      </div>
+      <Note><b>To spot</b> is the implied rate of the contract minus the SOFR spot, in bp: a plus means hikes are priced, a minus cuts. The spot includes FOMC moves that are not in the SOFR fixing yet. The other three columns are the change of the rate in bp: a plus is hawkish, a minus dovish. The lit contract is the terminal rate. Open a row for one year of history.</Note>
     </div>
   );
 }
-function Fragment({children}){return<>{children}</>;}

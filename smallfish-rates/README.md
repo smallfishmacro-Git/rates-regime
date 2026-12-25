@@ -55,7 +55,8 @@ The dashboard also supports entering the API key directly in the UI — it gets 
 app/
   page.js           — Main dashboard (client component)
   layout.js         — Root layout with metadata
-  globals.css       — Terminal aesthetic + Tailwind
+  globals.css       — Tailwind, on the Tail Light tokens
+  rates.css         — What only this page has
   api/rates/route.js — Server-side FRED API fetching + caching (ISR 1hr)
 
 components/
@@ -67,6 +68,8 @@ components/
   InflationPanel.js — CPI/PCE charts + key rates + breakevens
   StatusBar.js      — Footer with status and links
 
+taillight/          — Copy of the design system. Source and rules: smallfish-macro-terminal/taillight
+
 lib/
   fred.js           — FRED API helpers + FedWatch computation
   constants.js      — FOMC dates, dot plot, fallback data
@@ -74,7 +77,7 @@ lib/
 
 ## Part of SmallFishMacro Terminal
 
-- **Rates Regime**: This app → `smallfish-rates.vercel.app`
+- **Rates Regime**: [rates-regime.vercel.app](https://rates-regime.vercel.app/)
 - **Buy The Dip**: [smallfish-btd.vercel.app](https://smallfish-btd.vercel.app/)
 - **Market Risk**: [smallfish-market-risk.vercel.app](https://smallfish-market-risk.vercel.app/)
 

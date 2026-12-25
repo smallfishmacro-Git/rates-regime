@@ -1,6 +1,9 @@
 'use client';
 
 import { FALLBACK_RATES } from '@/lib/constants';
+import { Tail, niceTicks, useWidth } from '@/taillight/chart.jsx';
+import { Stat, Stats } from '@/taillight/ui.jsx';
+import { TL } from '@/taillight/tokens.js';
 
 export default function SpreadsView({ rates }) {
   // Null-safe merge: an explicit null/undefined from FRED (e.g. a tenor missing
@@ -9,12 +12,12 @@ export default function SpreadsView({ rates }) {
   for (const [k, v] of Object.entries(rates || {})) if (v != null) r[k] = v;
 
   const spreads = [
-    { label: '2s10s', value: Math.round((r.DGS10 - r.DGS2) * 100), desc: 'DGS10 − DGS2' },
-    { label: '3m10y', value: Math.round((r.DGS10 - r.DGS3MO) * 100), desc: 'DGS10 − DGS3MO' },
-    { label: '2s5s', value: Math.round((r.DGS5 - r.DGS2) * 100), desc: 'DGS5 − DGS2' },
-    { label: '5s30s', value: Math.round((r.DGS30 - r.DGS5) * 100), desc: 'DGS30 − DGS5' },
-    { label: '2s30s', value: Math.round((r.DGS30 - r.DGS2) * 100), desc: 'DGS30 − DGS2' },
-    { label: 'FF−SOFR', value: Math.round(((r.EFFR || 3.58) - (r.SOFR || 3.56)) * 100), desc: 'EFFR − SOFR' },
+    { label: '2s10s', value: Math.round((r.DGS10 - r.DGS2) * 100), desc: 'DGS10 less DGS2' },
+    { label: '3m10y', value: Math.round((r.DGS10 - r.DGS3MO) * 100), desc: 'DGS10 less DGS3MO' },
+    { label: '2s5s', value: Math.round((r.DGS5 - r.DGS2) * 100), desc: 'DGS5 less DGS2' },
+    { label: '5s30s', value: Math.round((r.DGS30 - r.DGS5) * 100), desc: 'DGS30 less DGS5' },
+    { label: '2s30s', value: Math.round((r.DGS30 - r.DGS2) * 100), desc: 'DGS30 less DGS2' },
+    { label: 'FF less SOFR', value: Math.round(((r.EFFR || 3.58) - (r.SOFR || 3.56)) * 100), desc: 'EFFR less SOFR' },
   ];
 
   const curve = [
@@ -33,98 +36,44 @@ export default function SpreadsView({ rates }) {
 
   return (
     <div>
-      <div style={{ fontSize: 11, color: 'var(--dim)', letterSpacing: 1, marginBottom: 12 }}>
-        KEY YIELD CURVE SPREADS (BP)
-      </div>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
-        {spreads.map(s => (
-          <div key={s.label} style={{
-            background: 'var(--bg)', border: '1px solid var(--border)',
-            padding: '10px 12px', borderRadius: 3,
-          }}>
-            <div style={{ fontSize: 10, color: 'var(--dim)', letterSpacing: 1 }}>{s.label.toUpperCase()}</div>
-            <div style={{
-              fontSize: 22, fontWeight: 'bold', marginTop: 2,
-              color: s.value > 0 ? 'var(--green)' : s.value < 0 ? 'var(--red)' : 'var(--amber)',
-            }}>
-              {s.value > 0 ? '+' : ''}{s.value}
-            </div>
-            <div style={{ fontSize: 9, color: 'var(--dim)', marginTop: 2 }}>{s.desc}</div>
-          </div>
-        ))}
-      </div>
+      <h3 className="tl-h3" style={{ marginBottom: 12 }}>Yield curve spreads <span className="tl-sub">bp</span></h3>
+      <Stats min={130}>
+        {spreads.map(s => <Stat key={s.label} label={s.label} tone={s.value > 0 ? undefined : 'dim'} value={`${s.value > 0 ? '+' : ''}${s.value}`} sub={s.desc} />)}
+      </Stats>
 
-      <div style={{ marginTop: 16 }}>
-        <div style={{ fontSize: 11, color: 'var(--dim)', letterSpacing: 1, marginBottom: 8 }}>
-          TREASURY YIELD CURVE
-        </div>
-        <YieldCurveChart data={curve} />
-      </div>
+      <h3 className="tl-h3" style={{ margin: '26px 0 6px' }}>Treasury yield curve</h3>
+      <YieldCurveChart data={curve} />
 
-      {/* Real rates */}
-      <div style={{ marginTop: 16 }}>
-        <div style={{ fontSize: 11, color: 'var(--dim)', letterSpacing: 1, marginBottom: 8 }}>REAL vs NOMINAL</div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 6 }}>
-          {[
-            { label: '10Y NOM', value: r.DGS10, color: 'var(--amber)' },
-            { label: '10Y REAL', value: r.DFII10, color: 'var(--cyan)' },
-            { label: '10Y BE', value: r.T10YIE, color: 'var(--green)' },
-          ].map(item => (
-            <div key={item.label} style={{
-              background: 'var(--bg)', border: '1px solid var(--border)',
-              padding: '8px 10px', borderRadius: 2,
-              display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-            }}>
-              <span style={{ fontSize: 10, color: 'var(--dim)' }}>{item.label}</span>
-              <span style={{ fontSize: 13, fontWeight: 'bold', color: item.color }}>{item.value?.toFixed(2)}%</span>
-            </div>
-          ))}
-        </div>
-      </div>
+      <h3 className="tl-h3" style={{ margin: '22px 0 12px' }}>Real and nominal</h3>
+      <Stats min={130}>
+        {[['10Y nominal', r.DGS10], ['10Y real', r.DFII10], ['10Y breakeven', r.T10YIE]].map(([label, value]) => <Stat key={label} label={label} size="small" value={`${value?.toFixed(2)}%`} />)}
+      </Stats>
     </div>
   );
 }
 
 function YieldCurveChart({ data }) {
-  const w = 540, h = 200, pad = { t: 20, r: 20, b: 35, l: 45 };
-  const cw = w - pad.l - pad.r;
-  const ch = h - pad.t - pad.b;
+  const [ref, W] = useWidth(), h = 230, narrow = W < 480;
   const rates = data.map(d => d.rate);
   const minR = Math.floor(Math.min(...rates) * 4) / 4 - 0.25;
   const maxR = Math.ceil(Math.max(...rates) * 4) / 4 + 0.25;
-  const scaleX = (i) => pad.l + (i / (data.length - 1)) * cw;
-  const scaleY = (v) => pad.t + ch - ((v - minR) / (maxR - minR)) * ch;
-  const pts = data.map((d, i) => `${scaleX(i)},${scaleY(d.rate)}`).join(' ');
-
-  const gridLines = [];
-  for (let v = Math.ceil(minR * 4) / 4; v <= maxR; v += 0.25) gridLines.push(v);
-
+  const x0 = 52, x1 = W - 44, y0 = 14, y1 = h - 28, first = x0 + 20;
+  const X = i => first + (i / (data.length - 1)) * (x1 - first), Y = v => y1 - ((v - minR) / (maxR - minR)) * (y1 - y0);
+  const end = data.length - 1;
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} style={{ width: '100%', maxHeight: 200 }}>
-      <defs>
-        <linearGradient id="curveFill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="var(--amber)" stopOpacity="0.12"/>
-          <stop offset="100%" stopColor="var(--amber)" stopOpacity="0.01"/>
-        </linearGradient>
-      </defs>
-      {gridLines.map(v => (
-        <g key={v}>
-          <line x1={pad.l} y1={scaleY(v)} x2={w - pad.r} y2={scaleY(v)} stroke="var(--grid)" strokeWidth={0.5}/>
-          <text x={pad.l - 5} y={scaleY(v) + 3} fill="var(--dim)" fontSize={9} textAnchor="end" fontFamily="monospace">{v.toFixed(2)}</text>
-        </g>
-      ))}
-      <polygon
-        points={`${scaleX(0)},${scaleY(minR)} ${pts} ${scaleX(data.length - 1)},${scaleY(minR)}`}
-        fill="url(#curveFill)"
-      />
-      <polyline points={pts} fill="none" stroke="var(--amber)" strokeWidth={2}/>
-      {data.map((d, i) => (
-        <g key={d.tenor}>
-          <circle cx={scaleX(i)} cy={scaleY(d.rate)} r={3} fill="var(--bg)" stroke="var(--amber)" strokeWidth={1.5}/>
-          <text x={scaleX(i)} y={h - 8} fill="var(--dim)" fontSize={8} textAnchor="middle" fontFamily="monospace">{d.tenor}</text>
-          <text x={scaleX(i)} y={scaleY(d.rate) - 8} fill="var(--text)" fontSize={8} textAnchor="middle" fontFamily="monospace">{d.rate?.toFixed(2)}</text>
-        </g>
-      ))}
-    </svg>
+    <div className="tl-chart" ref={ref} role="img" aria-label={`Treasury yields: ${data.map(d => `${d.tenor} ${d.rate?.toFixed(2)}%`).join(', ')}`}>
+      <svg width={W} height={h}>
+        {niceTicks(minR, maxR, 5).map(v => <g key={v}><line x1={x0} x2={x1} y1={Math.round(Y(v)) + 0.5} y2={Math.round(Y(v)) + 0.5} stroke={TL.grid} /><text className="tl-ax" x={x0 - 9} y={Y(v) + 4} textAnchor="end">{v.toFixed(2)}%</text></g>)}
+        <path d={data.map((d, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(d.rate).toFixed(1)}`).join('')} fill="none" stroke={TL.light} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+        {data.map((d, i) => (
+          <g key={d.tenor}>
+            {i < end && <circle cx={X(i)} cy={Y(d.rate)} r="4" fill={TL.light} stroke={TL.page} strokeWidth="1.5" />}
+            <text className="tl-ax" x={X(i)} y={h - 7} textAnchor="middle">{d.tenor}</text>
+            {(!narrow || i % 2 === 0) && <text x={i === end ? X(i) + 8 : X(i)} y={Y(d.rate) - (i === end ? 17 : 12)} textAnchor="middle" style={{ fontSize: 12.5, fontWeight: 680, fill: i === end ? TL.light : TL.text }}>{d.rate?.toFixed(2)}</text>}
+          </g>
+        ))}
+        <Tail x={X(end)} y={Y(data[end].rate)} height={21} />
+      </svg>
+    </div>
   );
 }

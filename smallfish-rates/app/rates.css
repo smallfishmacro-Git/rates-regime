@@ -1,0 +1,48 @@
+/* What only the rates app has. Everything shared is in taillight/taillight.css. */
+
+/* STIR tables */
+.odds { width: 50px; min-width: 50px; padding-left: 2px !important; padding-right: 2px !important; }
+.move span { display: inline-block; min-width: 52px; padding: 2px 7px; margin: -2px -7px -2px 0; border-radius: 4px; }
+.volume { position: relative; min-width: 76px; }
+.volume span { position: absolute; right: 0; top: 4px; bottom: 4px; background: var(--tl-raised); border-radius: 3px 0 0 3px; }
+.volume b { position: relative; padding-right: 6px; font-weight: inherit; color: inherit; }
+
+/* a small chart with its name */
+.chart-block { margin-top: 18px; }
+.chart-block .tl-sec-head { align-items: center; margin-bottom: 0; }
+.chart-block .tl-pt { font-size: 13px; font-weight: 640; color: var(--tl-soft); }
+.chart-block .tl-btn { padding-top: 3px; padding-bottom: 3px; padding-right: 0; font-size: 13px; }
+
+/* two lines are kept free, so that the regimes below start at the same height in all three columns */
+.spreads { margin-top: 14px; min-height: 41px; align-content: flex-start; }
+
+/* the regimes and what to do in them */
+.plays { display: grid; grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr)); gap: 26px var(--tl-gap); }
+.play { border-top: 1.5px solid var(--tl-rule); padding-top: 11px; min-width: 0; font-size: 13.5px; line-height: 1.42; }
+.play.now { border-top-color: var(--tl-light); }
+.play-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.play-head .tl-lamp { margin-right: 9px; }
+.play-head b { font-size: 14px; color: var(--tl-quiet); }
+.play.now .play-head b { color: var(--tl-light); }
+.play > .tl-sub { margin-top: 2px; }
+.play-story { margin-top: 8px; color: var(--tl-soft); text-wrap: pretty; }
+.play dl { display: grid; gap: 3px; margin-top: 9px; }
+.play dl > div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; }
+.play dt { font-weight: 640; color: var(--tl-soft); }
+.play dd { color: var(--tl-quiet); text-wrap: pretty; }
+.play.now dt { color: var(--tl-text); }
+.play.now dd, .play.now .play-story { color: var(--tl-soft); }
+.plays-axis { display: flex; justify-content: space-between; gap: 18px; margin-bottom: 9px; }
+
+.beam { width: 46%; vertical-align: middle !important; }
+.fred-key { display: flex; gap: 10px; max-width: 560px; }
+.fred-key input { flex: 1 1 auto; }
+
+@media (max-width: 1080px) {
+  .plays { grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); }
+}
+@media (max-width: 760px) {
+  .spreads { min-height: 0; }
+  .plays-axis { display: none; }
+  .beam { width: 34%; }
+}

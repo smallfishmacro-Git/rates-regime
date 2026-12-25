@@ -13,6 +13,7 @@ import CurveRegime from '@/components/CurveRegime';
 import LiquidityRegime from '@/components/LiquidityRegime';
 import { fetchAllSOFR, computeMeetingProbs } from '@/lib/sofrClient';
 import { FALLBACK_MEETINGS, FALLBACK_STRIP } from '@/lib/constants';
+import { Pill, Section, Segmented, Signal } from '@/taillight/ui.jsx';
 
 export default function Home() {
   const [fredData, setFredData] = useState(null);
@@ -101,60 +102,52 @@ export default function Home() {
   const terminalRate = meetings[meetings.length - 1]?.impliedRate ?? meetings[meetings.length - 1]?.postMtg ?? 3.27;
   const data = { ...fredData, meetings, strip, sofrLive, sofrCount: sofrResult?.count || 0 };
 
+  const demo = !fredLoading && !fredData?.live;
+
   return (
-    <div className="min-h-screen" style={{ background: 'var(--bg)' }}>
-      <Header onTabChange={setView} />
-      {view === 'CURVE REGIME' ? (
-        <CurveRegime data={curveData} loading={curveLoading} />
-      ) : view === 'LIQUIDITY REGIME' ? (
-        <LiquidityRegime data={liqData} loading={liqLoading} />
-      ) : (
-        <>
-      <div style={{ padding: '0 16px' }}>
-        <div style={{ background: 'var(--card)', border: '1px solid var(--border)', padding: '8px 12px', borderRadius: 3, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          <span style={{ fontSize: 10, color: 'var(--dim)', letterSpacing: 1 }}>FRED API</span>
-          <span style={{ fontSize: 9, padding: '2px 6px', borderRadius: 2, background: fredLoading ? 'rgba(240,184,0,0.15)' : fredData?.live ? 'rgba(0,200,83,0.15)' : 'rgba(255,82,82,0.1)', color: fredLoading ? 'var(--amber)' : fredData?.live ? 'var(--green)' : 'var(--red)' }}>
-            {fredLoading ? '◌ CONNECTING' : fredData?.live ? '● LIVE' : '○ DEMO'}
-          </span>
-          <input value={inputKey} onChange={e => setInputKey(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleConnect()}
-            placeholder="Enter free FRED API key..." style={{ flex: 1, minWidth: 200, background: 'var(--bg)', border: '1px solid var(--border)', color: 'var(--text)', padding: '5px 8px', fontSize: 11, fontFamily: 'inherit', borderRadius: 2 }} />
-          <button onClick={handleConnect} className="tab-btn active" style={{ fontSize: 10 }}>CONNECT</button>
-          <span style={{ fontSize: 9, color: 'var(--dim)' }}>Free key → <a href="https://fred.stlouisfed.org/docs/api/api_key.html" target="_blank" rel="noopener" style={{ color: 'var(--cyan)', textDecoration: 'none' }}>fred.stlouisfed.org</a></span>
-        </div>
-      </div>
-
-      <div style={{ padding: '0 16px', display: 'grid', gridTemplateColumns: '1.1fr 0.9fr', gap: 16 }}>
-        <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 4, padding: 16 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, paddingBottom: 8, borderBottom: '1px solid var(--border)', flexWrap: 'wrap' }}>
-            <span style={{ fontSize: 14, fontWeight: 'bold', color: 'var(--text)', letterSpacing: 2 }}>US STIR</span>
-            <span style={{ color: 'var(--amber)', fontSize: 13, fontWeight: 'bold' }}>SOFR {currentSOFR.toFixed(2)}</span>
-            {sofrRoll && (
-              <span style={{ fontSize: 9, color: 'var(--dim)' }}
-                title={`Last SOFR fixing ${sofrRoll.print.toFixed(2)}% (${sofrRoll.date}) rolled for the FOMC move not yet in it — target range now ${policy.range?.lower.toFixed(2)}–${policy.range?.upper.toFixed(2)}%`}>
-                {sofrRoll.print.toFixed(2)} fix {sofrRoll.date.slice(5)} {sofrRoll.adjBp > 0 ? '+' : ''}{sofrRoll.adjBp}bp FOMC
-              </span>
-            )}
-            <div style={{ marginLeft: 'auto', display: 'flex', gap: 2 }}>
-              {['MEETINGS', 'STRIP', 'SPREADS'].map(t => (
-                <button key={t} className={`tab-btn ${stirTab === t ? 'active' : ''}`} onClick={() => setStirTab(t)}>{t}</button>
-              ))}
+    <div className="tl-app">
+      <Header onTabChange={setView} updated={data?.lastUpdate} state={<>
+        {demo && <Pill kind="ring">Demo figures, FRED is not connected</Pill>}
+        {fredData && <span>SOFR <b className="tl-num">{currentSOFR.toFixed(2)}%</b></span>}
+        {rates.DGS2 != null && <span>2Y <b className="tl-num">{rates.DGS2.toFixed(2)}%</b></span>}
+        {rates.DGS10 != null && <span>10Y <b className="tl-num">{rates.DGS10.toFixed(2)}%</b></span>}
+      </>} />
+      <main className="tl-main">
+        {view === 'CURVE REGIME' ? (
+          <CurveRegime data={curveData} loading={curveLoading} />
+        ) : view === 'LIQUIDITY REGIME' ? (
+          <LiquidityRegime data={liqData} loading={liqLoading} />
+        ) : (
+          <div className="tl-stack tl-first">
+            <div className="tl-cols" style={{ '--cols': 'minmax(0, 1.22fr) minmax(0, 1fr)' }}>
+              <Section title="US STIR" sub={<>SOFR {currentSOFR.toFixed(2)}{sofrRoll && (
+                <span title={`Last SOFR fixing ${sofrRoll.print.toFixed(2)}% (${sofrRoll.date}) rolled for the FOMC move not yet in it. The target range is now ${policy.range?.lower.toFixed(2)} to ${policy.range?.upper.toFixed(2)}%.`}>
+                  , from the {sofrRoll.print.toFixed(2)} fixing of {sofrRoll.date.slice(5)}, {sofrRoll.adjBp > 0 ? '+' : ''}{sofrRoll.adjBp}bp FOMC
+                </span>
+              )}</>} aside={<Segmented ariaLabel="View" options={[['MEETINGS', 'Meetings'], ['STRIP', 'Strip'], ['SPREADS', 'Spreads']]} value={stirTab} onChange={setStirTab} />}>
+                <MetricBoxes effr={currentEFFR} terminal={terminalRate} meetings={meetings} sofrContracts={sofrContracts} currentSOFR={currentSOFR} />
+                <div style={{ marginTop: 22 }}>
+                  {stirTab === 'MEETINGS' && <MeetingsView meetings={meetings} dotPlot={data?.dotPlot} effr={currentEFFR} />}
+                  {stirTab === 'STRIP' && <StripTable strip={strip} sofrLive={sofrLive} sofrLoading={sofrLoading} currentSOFR={currentSOFR} />}
+                  {stirTab === 'SPREADS' && <SpreadsView rates={rates} />}
+                </div>
+              </Section>
+              <InflationPanel data={data} />
             </div>
-          </div>
-          <MetricBoxes effr={currentEFFR} terminal={terminalRate} meetings={meetings} sofrContracts={sofrContracts} currentSOFR={currentSOFR} />
-          <div style={{ marginTop: 12 }} className="fade-in">
-            {stirTab === 'MEETINGS' && <MeetingsView meetings={meetings} dotPlot={data?.dotPlot} effr={currentEFFR} />}
-            {stirTab === 'STRIP' && <StripTable strip={strip} sofrLive={sofrLive} sofrLoading={sofrLoading} currentSOFR={currentSOFR} />}
-            {stirTab === 'SPREADS' && <SpreadsView rates={rates} />}
-          </div>
-        </div>
-        <InflationPanel data={data} />
-      </div>
 
-      <YieldCurve data={data} />
+            <YieldCurve data={data} />
 
+            <Section title="FRED connection" aside={<Signal kind={fredLoading ? 'busy' : fredData?.live ? 'on' : 'ring'}>{fredLoading ? 'Connecting' : fredData?.live ? 'Live' : 'Demo figures'}</Signal>}
+              note={<>The key is free: <a href="https://fred.stlouisfed.org/docs/api/api_key.html" target="_blank" rel="noopener noreferrer">fred.stlouisfed.org</a></>}>
+              <div className="fred-key">
+                <input className="tl-input" value={inputKey} onChange={e => setInputKey(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleConnect()} placeholder="Enter a FRED API key" aria-label="FRED API key" autoComplete="off" />
+                <button type="button" onClick={handleConnect} className="tl-btn primary">Connect</button>
+              </div>
+            </Section>
+          </div>
+        )}
+      </main>
       <StatusBar data={data} loading={fredLoading || sofrLoading} sofrLoading={sofrLoading} />
-        </>
-      )}
     </div>
   );
 }

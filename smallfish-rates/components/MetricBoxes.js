@@ -1,5 +1,7 @@
 'use client';
 
+import { Stat, Stats } from '@/taillight/ui.jsx';
+
 export default function MetricBoxes({ effr, terminal, meetings, sofrContracts, currentSOFR }) {
   const sofr = currentSOFR || 3.56;
   const allContracts = sofrContracts || [];
@@ -48,30 +50,14 @@ export default function MetricBoxes({ effr, terminal, meetings, sofrContracts, c
   const m12Label = meetings?.[m12Idx]?.contract || '—';
 
   const fmtBp = (v) => { const n = parseFloat(v); return `${n >= 0 ? '+' : ''}${n}bp`; };
-  const bpColor = (v) => { const n = parseFloat(v); if (Math.abs(n) < 0.5) return 'var(--dim)'; return n > 0 ? 'var(--red)' : 'var(--green)'; };
+  const tone = (v) => (Math.abs(parseFloat(v)) < 0.5 ? 'dim' : undefined);
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
-      <div className="metric-box">
-        <div style={{ fontSize: 9, color: 'var(--dim)', letterSpacing: 1.5, marginBottom: 2 }}>TERMINAL RATE (T)</div>
-        <div style={{ fontSize: 18, fontWeight: 'bold', color: isCutting ? 'var(--green)' : 'var(--red)' }}>{peakRate.toFixed(3)}%</div>
-        <div style={{ fontSize: 8, color: 'var(--dim)', marginTop: 2, lineHeight: 1.3 }}>{peakLabel} | M+{termMeetingsOut} | {isCutting ? 'TROUGH (CUTS)' : 'PEAK (HIKES PRICED)'}</div>
-      </div>
-      <div className="metric-box">
-        <div style={{ fontSize: 9, color: 'var(--dim)', letterSpacing: 1.5, marginBottom: 2 }}>SOFR TO TERMINAL</div>
-        <div style={{ fontSize: 18, fontWeight: 'bold', color: bpColor(ffrToTermBp) }}>{fmtBp(ffrToTermBp)}</div>
-        <div style={{ fontSize: 8, color: 'var(--dim)', marginTop: 2, lineHeight: 1.3 }}>SOFR ({sofr.toFixed(3)}%) vs {peakLabel} ({peakRate.toFixed(3)}%)</div>
-      </div>
-      <div className="metric-box">
-        <div style={{ fontSize: 9, color: 'var(--dim)', letterSpacing: 1.5, marginBottom: 2 }}>TERMINAL TO +6 MONTHS</div>
-        <div style={{ fontSize: 18, fontWeight: 'bold', color: bpColor(termTo6m) }}>{fmtBp(termTo6m)}</div>
-        <div style={{ fontSize: 8, color: 'var(--dim)', marginTop: 2, lineHeight: 1.3 }}>{peakLabel} ({peakRate.toFixed(3)}%) vs {m6Label} ({rate6m.toFixed(3)}%)</div>
-      </div>
-      <div className="metric-box">
-        <div style={{ fontSize: 9, color: 'var(--dim)', letterSpacing: 1.5, marginBottom: 2 }}>TERMINAL TO +12 MONTHS</div>
-        <div style={{ fontSize: 18, fontWeight: 'bold', color: bpColor(termTo12m) }}>{fmtBp(termTo12m)}</div>
-        <div style={{ fontSize: 8, color: 'var(--dim)', marginTop: 2, lineHeight: 1.3 }}>{peakLabel} ({peakRate.toFixed(3)}%) vs {m12Label} ({rate12m.toFixed(3)}%)</div>
-      </div>
-    </div>
+    <Stats min={150}>
+      <Stat label="Terminal rate (T)" tone="lit" value={`${peakRate.toFixed(3)}%`} sub={`${peakLabel}, M+${termMeetingsOut}, ${isCutting ? 'trough, cuts priced' : 'peak, hikes priced'}`} />
+      <Stat label="SOFR to terminal" tone={tone(ffrToTermBp)} value={fmtBp(ffrToTermBp)} sub={`${sofr.toFixed(3)}% to ${peakRate.toFixed(3)}% (${peakLabel})`} />
+      <Stat label="Terminal to +6 months" tone={tone(termTo6m)} value={fmtBp(termTo6m)} sub={`${peakRate.toFixed(3)}% to ${rate6m.toFixed(3)}% (${m6Label})`} />
+      <Stat label="Terminal to +12 months" tone={tone(termTo12m)} value={fmtBp(termTo12m)} sub={`${peakRate.toFixed(3)}% to ${rate12m.toFixed(3)}% (${m12Label})`} />
+    </Stats>
   );
 }
