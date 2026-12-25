@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
+import { Bar, Empty, Loading, Section, Segmented } from '@/taillight/ui.jsx';
+import { day } from '@/taillight/tokens.js';
 
 // =====================================================================
 // CURVE BACKTEST - per-regime %CAGR for a chosen ETF, driven by the
@@ -14,7 +16,7 @@ import { useState, useEffect, useMemo } from 'react';
 const ASSETS = ['SPY', 'QQQ', 'TLT', 'UUP', 'GLD', 'USO', 'BITO'];
 const MAX_STALE_DAYS = 7; // max calendar days a regime may be forward-filled
 
-const fmtCagr = v => (v == null ? '-' : `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`);
+const fmtCagr = v => (v == null ? '—' : `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`);
 
 export default function CurveBacktest({ points, regimes, order, currentRegime, curveId, lookback }) {
   const [asset, setAsset] = useState('SPY');
@@ -76,96 +78,38 @@ export default function CurveBacktest({ points, regimes, order, currentRegime, c
     return { rows, allCagr, allN, first, last, maxAbs };
   }, [prices, points, asset, order]);
 
+  const row = (key, label, cagr, n, pct, lit) => (
+    <tr key={key} className={lit ? 'lit' : undefined}>
+      <th scope="row">{label}</th>
+      <td className="beam"><Bar value={cagr} max={bt.maxAbs} lit={lit} /></td>
+      <td className={`r ${cagr == null ? 'dim' : cagr >= 0 ? 'up' : 'down'}`}>{fmtCagr(cagr)}</td>
+      <td className="r dim">{n.toLocaleString('en-US')}</td>
+      <td className="r dim">{pct.toFixed(1)}%</td>
+    </tr>
+  );
   return (
-    <div style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 4,
-                  padding: 14, marginBottom: 16 }}>
-      <div style={{ marginBottom: 10, paddingBottom: 8, borderBottom: '1px solid var(--border)',
-                    display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-        <span style={{ fontSize: 11, fontWeight: 'bold', color: 'var(--text)', letterSpacing: 1 }}>
-          REGIME BACKTEST · {curveId} · {lookback}D
-        </span>
-        <span style={{ fontSize: 9, color: 'var(--dim)' }}>
-          %CAGR by regime · signal at prior close (t→t+1) · adj close, dividends reinvested
-        </span>
-        <div style={{ marginLeft: 'auto', display: 'flex', gap: 2, flexWrap: 'wrap' }}>
-          {ASSETS.map(t => (
-            <button key={t} className={`tab-btn ${t === asset ? 'active' : ''}`}
-                    style={{ fontSize: 10 }} onClick={() => setAsset(t)}>{t}</button>
-          ))}
-        </div>
-      </div>
-
-      {loading && (
-        <div style={{ color: 'var(--dim)', fontSize: 11, padding: 24, textAlign: 'center' }}>
-          ◌ loading asset history…
-        </div>
-      )}
-      {!loading && !prices && (
-        <div style={{ color: 'var(--dim)', fontSize: 11, padding: 24, textAlign: 'center' }}>
-          asset data unavailable - run the Fetch Backtest Assets workflow
-        </div>
-      )}
-      {!loading && prices && !bt && (
-        <div style={{ color: 'var(--dim)', fontSize: 11, padding: 24, textAlign: 'center' }}>
-          insufficient overlap between {asset} and regime history
-        </div>
-      )}
+    <Section title="Regime backtest" sub={`${curveId.replace(/S/g, 's')}, ${lookback} days`} aside={<Segmented ariaLabel="Asset" options={ASSETS} value={asset} onChange={setAsset} />}>
+      {loading && <Loading>Fetching the price history</Loading>}
+      {!loading && !prices && <Empty title="No price history">Run the Fetch Backtest Assets workflow to write it.</Empty>}
+      {!loading && prices && !bt && <Empty title="Not enough overlap">{asset} and the regime history share too few days.</Empty>}
 
       {!loading && bt && (
         <>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            {bt.rows.map(r => (
-              <Row key={r.k} label={regimes[r.k].label} color={regimes[r.k].color}
-                   cagr={r.cagr} n={r.n} pct={r.pct} maxAbs={bt.maxAbs}
-                   active={r.k === currentRegime} />
-            ))}
-            <div style={{ borderTop: '1px solid var(--border)', marginTop: 2, paddingTop: 8 }}>
-              <Row label={`BUY & HOLD ${asset}`} color="#d8d4c8"
-                   cagr={bt.allCagr} n={bt.allN} pct={100} maxAbs={bt.maxAbs} />
-            </div>
+          <div className="tl-scroll">
+            <table className="tl-table">
+              <thead><tr><th scope="col">Regime</th><th aria-hidden="true" /><th scope="col" className="r">Yearly return</th><th scope="col" className="r">Days</th><th scope="col" className="r">Share</th></tr></thead>
+              <tbody>
+                {bt.rows.map(r => row(r.k, regimes[r.k].label, r.cagr, r.n, r.pct, r.k === currentRegime))}
+                {row('all', `Buy and hold ${asset}`, bt.allCagr, bt.allN, 100, false)}
+              </tbody>
+            </table>
           </div>
-          <div style={{ fontSize: 8.5, color: 'var(--dim)', marginTop: 10 }}>
-            {asset} · {bt.first} → {bt.last} · {bt.allN} trading days · CAGR annualized on 252d ·
-            regimes with fewer than 20 days show -
-          </div>
+          <p className="tl-note">
+            Compound yearly return of {asset} in each regime, {day(bt.first)} to {day(bt.last)}, {bt.allN.toLocaleString('en-US')} trading days, on 252 days a year. The regime is
+            the one of the close before, so nothing is known in advance. Prices include dividends. A regime with fewer than 20 days shows a dash. The lit row is the regime of today.
+          </p>
         </>
       )}
-    </div>
-  );
-}
-
-function Row({ label, color, cagr, n, pct, maxAbs, active }) {
-  const w = cagr == null ? 0 : Math.min(100, (Math.abs(cagr) / maxAbs) * 100);
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8,
-                  background: active ? 'rgba(240,184,0,0.05)' : 'transparent',
-                  border: active ? `1px solid ${color}55` : '1px solid transparent',
-                  borderRadius: 3, padding: '3px 6px' }}>
-      <span style={{ width: 8, height: 8, borderRadius: '50%', background: color, flexShrink: 0 }} />
-      <span style={{ width: 130, fontSize: 10, color: 'var(--text)', flexShrink: 0 }}>{label}</span>
-      <div style={{ flex: 1, display: 'flex', height: 10, minWidth: 80 }}>
-        <div style={{ flex: 1, display: 'flex', justifyContent: 'flex-end' }}>
-          {cagr != null && cagr < 0 && (
-            <div style={{ width: `${w}%`, height: '100%', background: color, opacity: 0.8,
-                          borderRadius: '2px 0 0 2px' }} />
-          )}
-        </div>
-        <div style={{ width: 1, background: 'var(--dim)', flexShrink: 0 }} />
-        <div style={{ flex: 1 }}>
-          {cagr != null && cagr >= 0 && (
-            <div style={{ width: `${w}%`, height: '100%', background: color, opacity: 0.8,
-                          borderRadius: '0 2px 2px 0' }} />
-          )}
-        </div>
-      </div>
-      <span style={{ width: 62, textAlign: 'right', fontSize: 11, fontWeight: 'bold',
-                     color: cagr == null ? 'var(--dim)' : cagr >= 0 ? '#22c977' : '#ff5c5c',
-                     flexShrink: 0 }}>
-        {fmtCagr(cagr)}
-      </span>
-      <span style={{ width: 96, textAlign: 'right', fontSize: 9, color: 'var(--dim)', flexShrink: 0 }}>
-        {n}d ({pct.toFixed(1)}%)
-      </span>
-    </div>
+    </Section>
   );
 }

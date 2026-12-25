@@ -6,18 +6,19 @@ module.exports = {
   ],
   theme: {
     extend: {
+      // the tokens of Tail Light, taillight/taillight.css
       colors: {
-        bg: '#08090c',
-        card: '#0d0f14',
-        border: '#1a1d26',
-        dim: '#5a5e6a',
-        amber: '#f0b800',
-        green: '#00c853',
-        red: '#ff5252',
-        cyan: '#00bcd4',
+        page: 'var(--tl-page)',
+        deep: 'var(--tl-deep)',
+        rule: 'var(--tl-rule)',
+        raised: 'var(--tl-raised)',
+        quiet: 'var(--tl-quiet)',
+        soft: 'var(--tl-soft)',
+        text: 'var(--tl-text)',
+        light: 'var(--tl-light)',
       },
       fontFamily: {
-        mono: ['"JetBrains Mono"', '"Fira Code"', '"SF Mono"', 'monospace'],
+        sans: 'var(--tl-font)',
       },
     },
   },
