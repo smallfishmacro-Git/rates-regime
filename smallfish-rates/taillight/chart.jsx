@@ -4,7 +4,7 @@
 //
 // TimeChart: one or more panels over one date axis. The line that matters is lit and ends in the fish; the others are grey
 // and carry their name at the end. Lanes: which state a series was in, one named lane per state, the current one lit.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { FISH, EYE, TL, MON, alpha, day } from "./tokens.js";
 
 export const TONE = { light: TL.light, text: TL.text, soft: TL.soft, g1: TL.g1, g2: TL.g2, g3: TL.g3, off: TL.off, quiet: TL.quiet };
@@ -239,9 +239,16 @@ export function useReading(n, x0, x1, nearest) {
   };
   return [i != null && i < n ? i : null, on, box];
 }
+/** The reading beside its line. Where the screen ends sooner it goes to the other side of the line, or moves in from the edge. */
 export function Tip({ x, W, top = 0, head, rows }) {
-  const side = x > W * 0.55 ? { right: Math.max(0, W - x + 13) } : { left: x + 13 };
-  return <div className="tl-tip" style={{ top, ...side }}><div className="tl-tip-head">{head}</div>{rows.filter(Boolean).map(([name, value, lit], k) => <div key={k} className={`tl-tip-row${lit ? " lit" : ""}`}><span>{name}</span><span>{value}</span></div>)}</div>;
+  const side = x > W * 0.55 ? { right: Math.max(0, W - x + 13) } : { left: x + 13 }, box = useRef(null);
+  useLayoutEffect(() => {
+    const e = box.current; e.style.transform = "";
+    const r = e.getBoundingClientRect(), a = 8, b = document.documentElement.clientWidth - 8, over = r.right - b, under = a - r.left, flip = r.width + 26;
+    const dx = over > 0 ? (r.left - flip >= a ? -flip : -over) : under > 0 ? (r.right + flip <= b ? flip : under) : 0;
+    if (dx) e.style.transform = `translateX(${Math.round(dx)}px)`;
+  });
+  return <div className="tl-tip" ref={box} style={{ top, ...side }}><div className="tl-tip-head">{head}</div>{rows.filter(Boolean).map(([name, value, lit], k) => <div key={k} className={`tl-tip-row${lit ? " lit" : ""}`}><span>{name}</span><span>{value}</span></div>)}</div>;
 }
 function Hover({ g, dates, tip, label }) {
   const { P, W, height, X, a0, a1, bottom, n, nearest } = g, [i, on, box] = useReading(n, a0, a1, nearest), t = i != null ? (tip ? tip(i) : { rows: P.flatMap((p) => (p.lines || []).filter((l) => l.name && l.values[i] != null).map((l) => [l.name, p.format(l.values[i]), l.tone === "light"])) }) : null;
