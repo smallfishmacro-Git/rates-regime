@@ -135,7 +135,7 @@ function niceBounds(min, max) {
   return { lo: Math.floor(lo / step) * step, hi: Math.ceil(hi / step) * step, step };
 }
 
-export default function CurveRegime({ data, loading }) {
+export default function CurveRegime({ data, loading, backtest }) {
   const [curveId, setCurveId] = useState(DEFAULT_CURVE);
   const [lkInput, setLkInput] = useState(String(DEFAULT_LOOKBACK));
   const [lookback, setLookback] = useState(DEFAULT_LOOKBACK);
@@ -265,7 +265,7 @@ export default function CurveRegime({ data, loading }) {
         </div>
 
         <CurveBacktest points={model.points} regimes={REGIME} order={STAT_ORDER}
-                       currentRegime={cur.regime} curveId={curveId} lookback={lookback} />
+                       currentRegime={cur.regime} curveId={curveId} lookback={lookback} prices={backtest.data} loading={backtest.loading} />
       </div>
     </>
   );

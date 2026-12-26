@@ -33,10 +33,11 @@ function ChartPopup({c, onClose, sofr}) {
 }
 
 export default function StripTable({strip,sofrLive,sofrLoading,currentSOFR}) {
-  const [chartC,setChartC]=useState(null);
+  const [chartT,setChartT]=useState(null); // the ticker of the open chart, so that it follows the strip when that is read again
   if(!strip?.length)return sofrLoading?<Loading>Fetching the SOFR futures from Yahoo Finance</Loading>:<Empty title="No futures to show">Yahoo Finance sent no contracts.</Empty>;
 
   const all=strip.flatMap(g=>g.contracts);
+  const chartC=all.find(c=>c.ticker===chartT);
   const sofr0=currentSOFR||all[0]?.impRate||3.63;
   const termC=all.reduce((b,c)=>(!b||c.impRate>b.impRate?c:b),null);
   const terminal=termC?.impRate||sofr0;
@@ -50,7 +51,7 @@ export default function StripTable({strip,sofrLive,sofrLoading,currentSOFR}) {
 
   return(
     <div>
-      {chartC&&<ChartPopup c={chartC} onClose={()=>setChartC(null)} sofr={sofr0}/>}
+      {chartC&&<ChartPopup c={chartC} onClose={()=>setChartT(null)} sofr={sofr0}/>}
       <div className="tl-sec-head">
         <h3 className="tl-h3">SOFR strip <span className="tl-sub">{all.length} contracts</span></h3>
         <Signal kind={sofrLoading?'busy':sofrLive?'on':'ring'}>{sofrLoading?'Loading':sofrLive?'Live from Yahoo':'Fallback figures'}</Signal>
@@ -70,7 +71,7 @@ export default function StripTable({strip,sofrLive,sofrLoading,currentSOFR}) {
                   const hasChart=(c.history1y||c.history)&&(c.history1y||c.history).length>5;
                   const volPct=mVol>0?((c.volume||0)/mVol)*100:0;
                   return(
-                    <tr key={c.ticker} className={`${hasChart?'pick':''} ${c===termC?'lit':''}`} onClick={()=>hasChart&&setChartC(c)}>
+                    <tr key={c.ticker} className={`${hasChart?'pick':''} ${c===termC?'lit':''}`} onClick={()=>hasChart&&setChartT(c.ticker)}>
                       <th scope="row" style={{whiteSpace:'nowrap'}}>{hasChart?<button type="button" style={{fontWeight:'inherit'}} aria-label={`${c.ticker}, one-year chart`}>{c.ticker}</button>:c.ticker}<span className="tl-sub" style={{marginLeft:9}}>{c.label||c.month}</span></th>
                       <td className="r">{c.lastPx?.toFixed(3)||'—'}</td>
                       <td className="r up">{c.impRate?.toFixed(3)||'—'}</td>

@@ -302,8 +302,8 @@ function Chart({ data, unit, height, label, name, digits }) {
 function ChartExpandModal({ column, kind, initialId, history, onClose }) {
   const { title, prefix } = column;
   const [selectedId, setSelectedId] = useState(initialId);
-  const [activeRange, setActiveRange] = useState('ALL');
-  const [brushIdx, setBrushIdx] = useState(null); // null => use full range
+  const [activeRange, setActiveRange] = useState('ALL'); // null once the slider is moved
+  const [brushIdx, setBrushIdx] = useState(null);
 
   // another series starts with its full range
   const pick = (id) => { setSelectedId(id); setActiveRange('ALL'); setBrushIdx(null); };
@@ -362,26 +362,19 @@ function ChartExpandModal({ column, kind, initialId, history, onClose }) {
 
   const unit = kind === 'tenor' ? '%' : 'bp';
 
-  const onRangeClick = (r) => {
-    setActiveRange(r);
-    if (!fullData.length) return;
-    const [s, e] = rangeIndices(fullData, r);
-    setBrushIdx({ start: s, end: e });
-  };
-
   const onBrushChange = (start, end) => {
     setBrushIdx({ start, end });
     setActiveRange(null);
   };
 
-  const startIndex = brushIdx?.start ?? 0;
-  const endIndex   = brushIdx?.end   ?? Math.max(0, fullData.length - 1);
+  // worked out from the data each time, so that a range still ends today when a new day comes in while the chart is open
+  const [startIndex, endIndex] = activeRange ? rangeIndices(fullData, activeRange) : [brushIdx.start, brushIdx.end];
 
   return (
     <Dialog title={`${title} ${selectedId}`} sub={kind === 'tenor' ? 'Yield' : 'Spread'} width={1500} onClose={onClose}>
       <div className="tl-bar" style={{ paddingTop: 2 }}>
         <Segmented ariaLabel="Series" options={pills.map(p => p.id)} value={selectedId} onChange={pick} />
-        <Range options={RANGES} value={activeRange} onChange={onRangeClick} count={endIndex - startIndex + 1} className="tl-bar-end" />
+        <Range options={RANGES} value={activeRange} onChange={setActiveRange} count={endIndex - startIndex + 1} className="tl-bar-end" />
       </div>
       {fullData.length >= 2 ? <>
         <Chart data={fullData.slice(startIndex, endIndex + 1)} unit={unit} height={typeof window !== 'undefined' ? Math.max(280, Math.min(640, window.innerHeight - 300)) : 480} label={`${title} ${selectedId}`} name={selectedId} digits={3} />
