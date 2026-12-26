@@ -2,10 +2,11 @@
 
 import { useState, useMemo } from 'react';
 import CurveBacktest from '@/components/CurveBacktest';
-import { Play, Plays } from '@/components/Playbook';
+import { Play, Plays, RegimeName } from '@/components/Playbook';
 import { Lanes, Scatter } from '@/taillight/chart.jsx';
 import { Empty, Loading, Section, Segmented, Stat, Stats } from '@/taillight/ui.jsx';
 import { day } from '@/taillight/tokens.js';
+import { REGIME_COLOR } from '@/lib/regimeColors';
 
 // =====================================================================
 // CURVE REGIME — yield-curve regime classifier
@@ -31,9 +32,10 @@ const CURVES = [
   { id: '3M-10Y', short: 'y3m', long: 'y10', sName: '3M',  lName: '10Y' },
 ];
 
+// color: the code of the regimes. It names the regime, so it stays out of everything else.
 const REGIME = {
   BULL_STEEP: {
-    label: 'Bull steepening',
+    label: 'Bull steepening', color: REGIME_COLOR.BULL_STEEP,
     cond: (s, l) => `${s} and ${l} fall, ${s} faster`,
     narrative: 'Recession / cut cycle setup. Fed cutting aggressively (or expected to); both yields fall, short faster. Bond bull.',
     play: [
@@ -45,7 +47,7 @@ const REGIME = {
     ],
   },
   BULL_FLAT: {
-    label: 'Bull flattening',
+    label: 'Bull flattening', color: REGIME_COLOR.BULL_FLAT,
     cond: (s, l) => `${s} and ${l} fall, ${l} faster`,
     narrative: 'Growth scare. Long yields rally hardest as market prices weak future growth; short stays low-anchored.',
     play: [
@@ -57,7 +59,7 @@ const REGIME = {
     ],
   },
   TWIST_STEEP: {
-    label: 'Twist steepening',
+    label: 'Twist steepening', color: REGIME_COLOR.TWIST_STEEP,
     cond: (s, l) => `${s} falls, ${l} rises`,
     narrative: 'Short falls / long rises. Often signals fiscal-deficit + dovish Fed combo. Long-end vigilantes wake up.',
     play: [
@@ -69,7 +71,7 @@ const REGIME = {
     ],
   },
   BEAR_STEEP: {
-    label: 'Bear steepening',
+    label: 'Bear steepening', color: REGIME_COLOR.BEAR_STEEP,
     cond: (s, l) => `${s} and ${l} rise, ${l} faster`,
     narrative: 'Inflation scare. Long yields rise hardest; market doubts CB is ahead of inflation. Bear bond regime.',
     play: [
@@ -81,7 +83,7 @@ const REGIME = {
     ],
   },
   BEAR_FLAT: {
-    label: 'Bear flattening',
+    label: 'Bear flattening', color: REGIME_COLOR.BEAR_FLAT,
     cond: (s, l) => `${s} and ${l} rise, ${s} faster`,
     narrative: 'Classic Fed tightening cycle. Front-end repricing higher faster than long; late-cycle warning.',
     play: [
@@ -93,7 +95,7 @@ const REGIME = {
     ],
   },
   TWIST_FLAT: {
-    label: 'Twist flattening',
+    label: 'Twist flattening', color: REGIME_COLOR.TWIST_FLAT,
     cond: (s, l) => `${s} rises, ${l} falls`,
     narrative: 'Short rises / long falls. Late-cycle Fed last hike + recession-fear bid for long bonds.',
     play: [
@@ -221,10 +223,9 @@ export default function CurveRegime({ data, loading }) {
   const cur = model.current;
   const curveDelta = cur.dL - cur.dS;
   const { bx, by, dist, win } = model;
-  const inner = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   // each name sits in its own part of the plane
   const names = [
-    ['BEAR_STEEP', { x: bx.hi * 0.32, y: by.hi * 0.93 }], ['BEAR_FLAT', { x: bx.hi * 0.8, y: inner(by.hi * 0.16, 12, by.hi) }], ['TWIST_FLAT', { x: bx.hi * 0.55, y: by.lo * 0.5 }],
+    ['BEAR_STEEP', { x: bx.hi * 0.32, y: by.hi * 0.93 }], ['BEAR_FLAT', { x: bx.hi * 0.8, y: by.hi * 0.07 }], ['TWIST_FLAT', { x: bx.hi * 0.55, y: by.lo * 0.5 }],
     ['BULL_STEEP', { x: bx.lo * 0.8, y: by.lo * 0.1 }], ['BULL_FLAT', { x: bx.lo * 0.32, y: by.lo * 0.93 }], ['TWIST_STEEP', { x: bx.lo * 0.55, y: by.hi * 0.5 }],
   ];
 
@@ -234,7 +235,7 @@ export default function CurveRegime({ data, loading }) {
 
       <div className="tl-stack">
         <Stats min={170}>
-          <Stat label="Regime" tone="lit" value={REGIME[cur.regime].label} sub={`as of ${day(model.asOf)}`} />
+          <Stat label="Regime" value={<span style={{ color: REGIME[cur.regime].color }}>{REGIME[cur.regime].label}</span>} sub={`as of ${day(model.asOf)}`} />
           <Stat label={`${curve.sName}, change over ${lookback} days`} value={fmtBp(cur.dS)} sub={`${curve.sName} at ${cur.sLvl.toFixed(2)}%`} />
           <Stat label={`${curve.lName}, change over ${lookback} days`} value={fmtBp(cur.dL)} sub={`${curve.lName} at ${cur.lLvl.toFixed(2)}%`} />
           <Stat label={`Curve (${curve.lName} less ${curve.sName}), change`} value={fmtBp(curveDelta)} sub={`curve at ${Math.round(cur.curve)}bp`} />
@@ -242,24 +243,24 @@ export default function CurveRegime({ data, loading }) {
 
         <Plays columns={3}>
           {CARD_ORDER.map(rk => (
-            <Play key={rk} name={REGIME[rk].label} share={dist[rk].pct} when={REGIME[rk].cond(curve.sName, curve.lName)}
+            <Play key={rk} name={REGIME[rk].label} color={REGIME[rk].color} share={dist[rk].pct} when={REGIME[rk].cond(curve.sName, curve.lName)}
               story={REGIME[rk].narrative} lines={REGIME[rk].play} active={rk === cur.regime} />
           ))}
         </Plays>
 
         <div className="tl-cols" style={{ '--cols': 'minmax(0, 1fr) minmax(0, 1fr)' }}>
           <Section title={`${curve.sName} against ${curve.lName}`} sub={`Changes over ${lookback} days, last ${WINDOW_YEARS} years`}
-            note="One dot for each day; the lighter dots are days in the regime of today. The white line is the way over the last 12 months, the fish is now. The dashed diagonal parts steepening from flattening.">
-            <Scatter height={450} label={`Changes of ${curve.sName} and ${curve.lName} over ${lookback} days`} points={win.map(p => ({ x: p.dS, y: p.dL, date: p.date, on: p.regime === cur.regime, regime: p.regime }))}
+            note="One dot for each day, in the colour of its regime. The white line is the way over the last 12 months, the fish is now. The dashed diagonal parts steepening from flattening.">
+            <Scatter height={450} label={`Changes of ${curve.sName} and ${curve.lName} over ${lookback} days`} points={win.map(p => ({ x: p.dS, y: p.dL, date: p.date, color: REGIME[p.regime].color, regime: p.regime }))}
               path={model.path.map(p => ({ x: p.dS, y: p.dL }))} now={{ x: cur.dS, y: cur.dL }} xDomain={[bx.lo, bx.hi]} yDomain={[by.lo, by.hi]} diagonal
               xTitle={`Change of ${curve.sName}, bp`} yTitle={`Change of ${curve.lName}, bp`}
-              regions={names.map(([k, p]) => ({ ...p, text: REGIME[k].label, lit: k === cur.regime }))}
-              tip={p => [[REGIME[p.regime].label, ''], [curve.sName, fmtBp(p.x)], [curve.lName, fmtBp(p.y)]]} />
+              regions={names.map(([k, p]) => ({ ...p, text: REGIME[k].label, lit: k === cur.regime, color: REGIME[k].color }))}
+              tip={p => [[<RegimeName key="r" {...REGIME[p.regime]} />, ''], [curve.sName, fmtBp(p.x)], [curve.lName, fmtBp(p.y)]]} />
           </Section>
           <Section title="Regime timeline" sub={`Share of days in each regime, last ${WINDOW_YEARS} years`}>
             <Lanes dates={win.map(p => p.date)} states={win.map(p => p.regime)} current={cur.regime} label="Curve regime of each day" laneHeight={30}
-              lanes={STAT_ORDER.map(k => ({ id: k, name: REGIME[k].label, sub: `${dist[k].pct.toFixed(1)}%, ${dist[k].n.toLocaleString('en-US')} days` }))}
-              tip={i => [[REGIME[win[i].regime].label, ''], [curve.sName, fmtBp(win[i].dS)], [curve.lName, fmtBp(win[i].dL)]]} />
+              lanes={STAT_ORDER.map(k => ({ id: k, name: REGIME[k].label, color: REGIME[k].color, sub: `${dist[k].pct.toFixed(1)}%, ${dist[k].n.toLocaleString('en-US')} days` }))}
+              tip={i => [[<RegimeName key="r" {...REGIME[win[i].regime]} />, ''], [curve.sName, fmtBp(win[i].dS)], [curve.lName, fmtBp(win[i].dL)]]} />
           </Section>
         </div>
 

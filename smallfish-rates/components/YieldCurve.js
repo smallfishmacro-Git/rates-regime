@@ -3,7 +3,9 @@
 import { useState, useMemo } from 'react';
 import { Lanes, TimeChart } from '@/taillight/chart.jsx';
 import { Dialog, Empty, Lamp, Picks, Range, Section, Segmented, ZoomSlider } from '@/taillight/ui.jsx';
-import { day } from '@/taillight/tokens.js';
+import { RegimeName } from '@/components/Playbook';
+import { TL, day } from '@/taillight/tokens.js';
+import { REGIME_COLOR } from '@/lib/regimeColors';
 
 const COLUMNS = [
   { id: 'nominal',   title: 'Nominal',         prefix: 'n' },
@@ -24,16 +26,17 @@ const SPREADS = [
 
 const RANGES = ['1M', '3M', '6M', 'YTD', '1Y', '2Y', 'ALL'];
 
-// the names the classifier gives, and how they are written
+// the names the classifier gives, how they are written, and their colours, the same as in the Curve regime tab
 const REGIMES = [
-  ['BULL STEEPENER',  'Bull steepener'],
-  ['BEAR STEEPENER',  'Bear steepener'],
-  ['STEEPENER TWIST', 'Steepener twist'],
-  ['BULL FLATTENER',  'Bull flattener'],
-  ['BEAR FLATTENER',  'Bear flattener'],
-  ['FLATTENER TWIST', 'Flattener twist'],
+  ['BULL STEEPENER',  'Bull steepener',  REGIME_COLOR.BULL_STEEP],
+  ['BEAR STEEPENER',  'Bear steepener',  REGIME_COLOR.BEAR_STEEP],
+  ['STEEPENER TWIST', 'Steepener twist', REGIME_COLOR.TWIST_STEEP],
+  ['BULL FLATTENER',  'Bull flattener',  REGIME_COLOR.BULL_FLAT],
+  ['BEAR FLATTENER',  'Bear flattener',  REGIME_COLOR.BEAR_FLAT],
+  ['FLATTENER TWIST', 'Flattener twist', REGIME_COLOR.TWIST_FLAT],
 ];
-const regimeName = (r) => REGIMES.find(([k]) => k === r)?.[1] || (r === 'FLAT' ? 'Flat' : 'Not known');
+const FLAT = ['FLAT', 'Flat', TL.g3];
+const regime = (r) => { const [, label, color] = [...REGIMES, FLAT].find(([k]) => k === r) || [null, 'Not known', TL.off]; return { label, color }; };
 const signedBp = (v, digits = 0) => `${v >= 0 ? '+' : ''}${v.toFixed(digits)}bp`;
 
 const tenorKey = (prefix, tenor) => `${prefix}${tenor.toLowerCase()}`;
@@ -171,8 +174,9 @@ function Column({ title, prefix, history, range, onExpand }) {
     ? getCarriedSpread(selectedSpreadSpec[1], selectedSpreadSpec[2]).v
     : null;
 
-  const lanes = [...REGIMES, ...(visTimeline.includes('FLAT') ? [['FLAT', 'Flat']] : [])].map(([id, name]) => ({ id, name }));
+  const lanes = [...REGIMES, ...(visTimeline.includes('FLAT') ? [FLAT] : [])].map(([id, name, color]) => ({ id, name, color }));
   const from = visTimeline.findIndex(t => t != null); // the first 20 days have no regime
+  const now = regime(regimeNow), coded = REGIMES.some(([id]) => id === regimeNow);
 
   return (
     <div style={{ minWidth: 0 }}>
@@ -200,10 +204,10 @@ function Column({ title, prefix, history, range, onExpand }) {
           <h3 className="tl-h3">{title} regime</h3>
           <span className="tl-sub">20 days, {prefix === 'n' ? '2s10s' : '5s10s'}</span>
         </div>
-        <p className="tl-now small"><Lamp kind={regimeNow ? 'on' : 'off'} />{regimeName(regimeNow)}</p>
+        <p className="tl-now small" style={coded ? { color: now.color } : undefined}><Lamp kind={regimeNow ? 'on' : 'off'} style={{ background: now.color }} />{now.label}</p>
         {visTimeline.length > 0 && from >= 0 && (
           <div style={{ marginTop: 12 }}>
-            <Lanes dates={visDates.slice(from)} states={visTimeline.slice(from)} current={regimeNow} lanes={lanes} laneHeight={21} label={`${title} regime of each day`} tip={i => [[regimeName(visTimeline[from + i]), '']]} />
+            <Lanes dates={visDates.slice(from)} states={visTimeline.slice(from)} current={regimeNow} lanes={lanes} laneHeight={21} label={`${title} regime of each day`} tip={i => [[<RegimeName key="r" {...regime(visTimeline[from + i])} />, '']]} />
           </div>
         )}
 

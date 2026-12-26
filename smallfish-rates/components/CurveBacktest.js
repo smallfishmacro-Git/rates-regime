@@ -78,8 +78,8 @@ export default function CurveBacktest({ points, regimes, order, currentRegime, c
     return { rows, allCagr, allN, first, last, maxAbs };
   }, [prices, points, asset, order]);
 
-  const row = (key, label, cagr, n, pct, lit) => (
-    <tr key={key} className={lit ? 'lit' : undefined}>
+  const row = (key, label, color, cagr, n, pct, lit) => (
+    <tr key={key} className={`${color ? 'coded' : ''}${lit ? ' lit' : ''}`} style={color ? { '--regime': color } : undefined}>
       <th scope="row">{label}</th>
       <td className="beam"><Bar value={cagr} max={bt.maxAbs} lit={lit} /></td>
       <td className={`r ${cagr == null ? 'dim' : cagr >= 0 ? 'up' : 'down'}`}>{fmtCagr(cagr)}</td>
@@ -99,14 +99,14 @@ export default function CurveBacktest({ points, regimes, order, currentRegime, c
             <table className="tl-table">
               <thead><tr><th scope="col">Regime</th><th aria-hidden="true" /><th scope="col" className="r">Yearly return</th><th scope="col" className="r">Days</th><th scope="col" className="r">Share</th></tr></thead>
               <tbody>
-                {bt.rows.map(r => row(r.k, regimes[r.k].label, r.cagr, r.n, r.pct, r.k === currentRegime))}
-                {row('all', `Buy and hold ${asset}`, bt.allCagr, bt.allN, 100, false)}
+                {bt.rows.map(r => row(r.k, regimes[r.k].label, regimes[r.k].color, r.cagr, r.n, r.pct, r.k === currentRegime))}
+                {row('all', `Buy and hold ${asset}`, null, bt.allCagr, bt.allN, 100, false)}
               </tbody>
             </table>
           </div>
           <p className="tl-note">
             Compound yearly return of {asset} in each regime, {day(bt.first)} to {day(bt.last)}, {bt.allN.toLocaleString('en-US')} trading days, on 252 days a year. The regime is
-            the one of the close before, so nothing is known in advance. Prices include dividends. A regime with fewer than 20 days shows a dash. The lit row is the regime of today.
+            the one of the close before, so nothing is known in advance. Prices include dividends. A regime with fewer than 20 days shows a dash. The bold row is the regime of today.
           </p>
         </>
       )}
