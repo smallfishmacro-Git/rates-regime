@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import Header from '@/components/Header';
 import MetricBoxes from '@/components/MetricBoxes';
 import MeetingsView from '@/components/MeetingsView';
@@ -11,81 +11,27 @@ import YieldCurve from '@/components/YieldCurve';
 import StatusBar from '@/components/StatusBar';
 import CurveRegime from '@/components/CurveRegime';
 import LiquidityRegime from '@/components/LiquidityRegime';
-import { fetchAllSOFR, computeMeetingProbs } from '@/lib/sofrClient';
+import { computeMeetingProbs } from '@/lib/sofrClient';
+import { FRED_KEY, getBacktest, getCurve, getFred, getLiquidity, getSofr } from '@/lib/sources';
 import { FALLBACK_MEETINGS, FALLBACK_STRIP } from '@/lib/constants';
 import { Pill, Section, Segmented, Signal } from '@/taillight/ui.jsx';
+import { useLatest } from '@/taillight/latest.js';
 
 export default function Home() {
-  const [fredData, setFredData] = useState(null);
-  const [sofrResult, setSofrResult] = useState(null);
-  const [sofrLoading, setSofrLoading] = useState(true);
-  const [fredLoading, setFredLoading] = useState(true);
   const [stirTab, setStirTab] = useState('MEETINGS');
   const [inputKey, setInputKey] = useState('');
   const [view, setView] = useState('DASHBOARD');
-  const [curveData, setCurveData] = useState(null);
-  const [curveLoading, setCurveLoading] = useState(false);
-  const [liqData, setLiqData] = useState(null);
-  const [liqLoading, setLiqLoading] = useState(false);
 
-  const fetchFred = useCallback(async (key) => {
-    setFredLoading(true);
-    try {
-      const url = key ? `/api/rates?key=${encodeURIComponent(key)}` : '/api/rates';
-      setFredData(await (await fetch(url)).json());
-    } catch (e) { console.error('FRED error:', e); }
-    setFredLoading(false);
-  }, []);
+  // The files of the Curve regime and Liquidity regime tabs are fetched when the tab is opened, and stay while other tabs are open.
+  const fred = useLatest(getFred), sofr = useLatest(getSofr);
+  const curve = useLatest(getCurve, view === 'CURVE REGIME'), backtest = useLatest(getBacktest, view === 'CURVE REGIME'), liquidity = useLatest(getLiquidity, view === 'LIQUIDITY REGIME');
+  const shown = [fred, sofr, ...(view === 'CURVE REGIME' ? [curve, backtest] : view === 'LIQUIDITY REGIME' ? [liquidity] : [])]; // what Refresh fetches
+  const fredData = fred.data, fredLoading = fred.loading, sofrResult = sofr.data, sofrLoading = sofr.loading;
 
-  const fetchSOFR = useCallback(async () => {
-    setSofrLoading(true);
-    try {
-      const result = await fetchAllSOFR();
-      setSofrResult(result);
-    } catch (e) { console.error('SOFR error:', e); }
-    setSofrLoading(false);
-  }, []);
-
-  useEffect(() => {
-    const saved = typeof window !== 'undefined' ? localStorage.getItem('sfm_fred_key')?.trim() : null;
-    if (saved) { setInputKey(saved); fetchFred(saved); } else fetchFred('');
-    fetchSOFR();
-  }, [fetchFred, fetchSOFR]);
-
-  // Lazy-load the curve-regime dataset the first time that tab is opened.
-  useEffect(() => {
-    if (view !== 'CURVE REGIME' || curveData) return;
-    let cancelled = false;
-    setCurveLoading(true);
-    (async () => {
-      try {
-        const r = await fetch('/api/curve');
-        const j = await r.json();
-        if (!cancelled) setCurveData(j);
-      } catch (e) { console.error('curve error:', e); }
-      if (!cancelled) setCurveLoading(false);
-    })();
-    return () => { cancelled = true; };
-  }, [view, curveData]);
-
-  // Lazy-load the liquidity-regime dataset the first time that tab is opened.
-  useEffect(() => {
-    if (view !== 'LIQUIDITY REGIME' || liqData) return;
-    let cancelled = false;
-    setLiqLoading(true);
-    (async () => {
-      try {
-        const r = await fetch('/api/liquidity');
-        const j = await r.json();
-        if (!cancelled) setLiqData(j);
-      } catch (e) { console.error('liquidity error:', e); }
-      if (!cancelled) setLiqLoading(false);
-    })();
-    return () => { cancelled = true; };
-  }, [view, liqData]);
+  useEffect(() => { const saved = localStorage.getItem(FRED_KEY)?.trim(); if (saved) setInputKey(saved); }, []);
 
   const handleConnect = () => {
-    if (inputKey) { localStorage.setItem('sfm_fred_key', inputKey); fetchFred(inputKey); }
+    if (inputKey) { localStorage.setItem(FRED_KEY, inputKey); fred.load(); }
   };
 
   const rates = fredData?.rates || {};
@@ -106,7 +52,7 @@ export default function Home() {
 
   return (
     <div className="tl-app">
-      <Header onTabChange={setView} updated={data?.lastUpdate} state={<>
+      <Header onTabChange={setView} updated={data?.lastUpdate} onRefresh={() => shown.forEach(f => f.load(true))} refreshing={shown.some(f => f.loading || f.refreshing)} state={<>
         {demo && <Pill kind="ring">Demo figures, FRED is not connected</Pill>}
         {fredData && <span>SOFR <b className="tl-num">{currentSOFR.toFixed(2)}%</b></span>}
         {rates.DGS2 != null && <span>2Y <b className="tl-num">{rates.DGS2.toFixed(2)}%</b></span>}
@@ -114,9 +60,9 @@ export default function Home() {
       </>} />
       <main className="tl-main">
         {view === 'CURVE REGIME' ? (
-          <CurveRegime data={curveData} loading={curveLoading} />
+          <CurveRegime data={curve.data} loading={curve.loading} backtest={backtest} />
         ) : view === 'LIQUIDITY REGIME' ? (
-          <LiquidityRegime data={liqData} loading={liqLoading} />
+          <LiquidityRegime data={liquidity.data} loading={liquidity.loading} />
         ) : (
           <div className="tl-stack tl-first">
             <div className="tl-cols" style={{ '--cols': 'minmax(0, 1.22fr) minmax(0, 1fr)' }}>

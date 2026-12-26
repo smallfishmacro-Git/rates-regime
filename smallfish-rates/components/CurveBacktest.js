@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { Bar, Empty, Loading, Section, Segmented } from '@/taillight/ui.jsx';
 import { day } from '@/taillight/tokens.js';
 
@@ -18,19 +18,8 @@ const MAX_STALE_DAYS = 7; // max calendar days a regime may be forward-filled
 
 const fmtCagr = v => (v == null ? '—' : `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`);
 
-export default function CurveBacktest({ points, regimes, order, currentRegime, curveId, lookback }) {
+export default function CurveBacktest({ points, regimes, order, currentRegime, curveId, lookback, prices, loading }) {
   const [asset, setAsset] = useState('SPY');
-  const [prices, setPrices] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    let alive = true;
-    fetch('/api/backtest')
-      .then(r => r.json())
-      .then(d => { if (alive) { setPrices(d && d.live ? d : null); setLoading(false); } })
-      .catch(() => { if (alive) { setPrices(null); setLoading(false); } });
-    return () => { alive = false; };
-  }, []);
 
   const bt = useMemo(() => {
     if (!prices || !Array.isArray(points) || points.length < 10) return null;
