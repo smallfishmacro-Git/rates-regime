@@ -5,6 +5,7 @@ import { Lanes, TimeChart } from '@/taillight/chart.jsx';
 import { Dialog, Empty, Lamp, Picks, Range, Section, Segmented, ZoomSlider } from '@/taillight/ui.jsx';
 import { RegimeName } from '@/components/Playbook';
 import { TL, day } from '@/taillight/tokens.js';
+import { REGIME_COLOR } from '@/lib/regimeColors';
 
 const COLUMNS = [
   { id: 'nominal',   title: 'Nominal',         prefix: 'n' },
@@ -25,14 +26,14 @@ const SPREADS = [
 
 const RANGES = ['1M', '3M', '6M', 'YTD', '1Y', '2Y', 'ALL'];
 
-// the names the classifier gives, how they are written, and their colours, the same as before the redesign (the Curve regime tab has a set of its own)
+// the names the classifier gives, how they are written, and their colours, the same as in the Curve regime tab
 const REGIMES = [
-  ['BULL STEEPENER',  'Bull steepener',  '#2962FF'],
-  ['BEAR STEEPENER',  'Bear steepener',  '#FF6D00'],
-  ['STEEPENER TWIST', 'Steepener twist', '#2E7D32'],
-  ['BULL FLATTENER',  'Bull flattener',  '#D50000'],
-  ['BEAR FLATTENER',  'Bear flattener',  '#6A1B9A'],
-  ['FLATTENER TWIST', 'Flattener twist', '#795548'],
+  ['BULL STEEPENER',  'Bull steepener',  REGIME_COLOR.BULL_STEEP],
+  ['BEAR STEEPENER',  'Bear steepener',  REGIME_COLOR.BEAR_STEEP],
+  ['STEEPENER TWIST', 'Steepener twist', REGIME_COLOR.TWIST_STEEP],
+  ['BULL FLATTENER',  'Bull flattener',  REGIME_COLOR.BULL_FLAT],
+  ['BEAR FLATTENER',  'Bear flattener',  REGIME_COLOR.BEAR_FLAT],
+  ['FLATTENER TWIST', 'Flattener twist', REGIME_COLOR.TWIST_FLAT],
 ];
 const FLAT = ['FLAT', 'Flat', TL.g3];
 const regime = (r) => { const [, label, color] = [...REGIMES, FLAT].find(([k]) => k === r) || [null, 'Not known', TL.off]; return { label, color }; };
@@ -175,6 +176,7 @@ function Column({ title, prefix, history, range, onExpand }) {
 
   const lanes = [...REGIMES, ...(visTimeline.includes('FLAT') ? [FLAT] : [])].map(([id, name, color]) => ({ id, name, color }));
   const from = visTimeline.findIndex(t => t != null); // the first 20 days have no regime
+  const now = regime(regimeNow), coded = REGIMES.some(([id]) => id === regimeNow);
 
   return (
     <div style={{ minWidth: 0 }}>
@@ -202,7 +204,7 @@ function Column({ title, prefix, history, range, onExpand }) {
           <h3 className="tl-h3">{title} regime</h3>
           <span className="tl-sub">20 days, {prefix === 'n' ? '2s10s' : '5s10s'}</span>
         </div>
-        <p className="tl-now small"><Lamp kind={regimeNow ? 'on' : 'off'} style={{ background: regime(regimeNow).color }} />{regime(regimeNow).label}</p>
+        <p className="tl-now small" style={coded ? { color: now.color } : undefined}><Lamp kind={regimeNow ? 'on' : 'off'} style={{ background: now.color }} />{now.label}</p>
         {visTimeline.length > 0 && from >= 0 && (
           <div style={{ marginTop: 12 }}>
             <Lanes dates={visDates.slice(from)} states={visTimeline.slice(from)} current={regimeNow} lanes={lanes} laneHeight={21} label={`${title} regime of each day`} tip={i => [[<RegimeName key="r" {...regime(visTimeline[from + i])} />, '']]} />

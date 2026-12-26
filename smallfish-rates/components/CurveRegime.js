@@ -6,6 +6,7 @@ import { Play, Plays, RegimeName } from '@/components/Playbook';
 import { Lanes, Scatter } from '@/taillight/chart.jsx';
 import { Empty, Loading, Section, Segmented, Stat, Stats } from '@/taillight/ui.jsx';
 import { day } from '@/taillight/tokens.js';
+import { REGIME_COLOR } from '@/lib/regimeColors';
 
 // =====================================================================
 // CURVE REGIME — yield-curve regime classifier
@@ -31,10 +32,10 @@ const CURVES = [
   { id: '3M-10Y', short: 'y3m', long: 'y10', sName: '3M',  lName: '10Y' },
 ];
 
-// color: the code of the regimes, the same as before the redesign. It names the regime, so it stays out of everything else.
+// color: the code of the regimes. It names the regime, so it stays out of everything else.
 const REGIME = {
   BULL_STEEP: {
-    label: 'Bull steepening', color: '#22c977',
+    label: 'Bull steepening', color: REGIME_COLOR.BULL_STEEP,
     cond: (s, l) => `${s} and ${l} fall, ${s} faster`,
     narrative: 'Recession / cut cycle setup. Fed cutting aggressively (or expected to); both yields fall, short faster. Bond bull.',
     play: [
@@ -46,7 +47,7 @@ const REGIME = {
     ],
   },
   BULL_FLAT: {
-    label: 'Bull flattening', color: '#3f8cff',
+    label: 'Bull flattening', color: REGIME_COLOR.BULL_FLAT,
     cond: (s, l) => `${s} and ${l} fall, ${l} faster`,
     narrative: 'Growth scare. Long yields rally hardest as market prices weak future growth; short stays low-anchored.',
     play: [
@@ -58,7 +59,7 @@ const REGIME = {
     ],
   },
   TWIST_STEEP: {
-    label: 'Twist steepening', color: '#9d6bff',
+    label: 'Twist steepening', color: REGIME_COLOR.TWIST_STEEP,
     cond: (s, l) => `${s} falls, ${l} rises`,
     narrative: 'Short falls / long rises. Often signals fiscal-deficit + dovish Fed combo. Long-end vigilantes wake up.',
     play: [
@@ -70,7 +71,7 @@ const REGIME = {
     ],
   },
   BEAR_STEEP: {
-    label: 'Bear steepening', color: '#ff5c5c',
+    label: 'Bear steepening', color: REGIME_COLOR.BEAR_STEEP,
     cond: (s, l) => `${s} and ${l} rise, ${l} faster`,
     narrative: 'Inflation scare. Long yields rise hardest; market doubts CB is ahead of inflation. Bear bond regime.',
     play: [
@@ -82,7 +83,7 @@ const REGIME = {
     ],
   },
   BEAR_FLAT: {
-    label: 'Bear flattening', color: '#f0b800',
+    label: 'Bear flattening', color: REGIME_COLOR.BEAR_FLAT,
     cond: (s, l) => `${s} and ${l} rise, ${s} faster`,
     narrative: 'Classic Fed tightening cycle. Front-end repricing higher faster than long; late-cycle warning.',
     play: [
@@ -94,7 +95,7 @@ const REGIME = {
     ],
   },
   TWIST_FLAT: {
-    label: 'Twist flattening', color: '#ec5fa0',
+    label: 'Twist flattening', color: REGIME_COLOR.TWIST_FLAT,
     cond: (s, l) => `${s} rises, ${l} falls`,
     narrative: 'Short rises / long falls. Late-cycle Fed last hike + recession-fear bid for long bonds.',
     play: [
