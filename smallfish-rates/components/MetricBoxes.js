@@ -1,6 +1,7 @@
 'use client';
 
 import { Stat, Stats } from '@/taillight/ui.jsx';
+import { sign } from '@/lib/futures';
 
 export default function MetricBoxes({ effr, terminal, meetings, sofrContracts, currentSOFR }) {
   const sofr = currentSOFR || 3.56;
@@ -50,7 +51,7 @@ export default function MetricBoxes({ effr, terminal, meetings, sofrContracts, c
   const m12Label = meetings?.[m12Idx]?.contract || '—';
 
   const fmtBp = (v) => { const n = parseFloat(v); return `${n >= 0 ? '+' : ''}${n}bp`; };
-  const tone = (v) => (Math.abs(parseFloat(v)) < 0.5 ? 'dim' : undefined);
+  const tone = (v) => sign(v, 0.5);
 
   return (
     <Stats min={150}>

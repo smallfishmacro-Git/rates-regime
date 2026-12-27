@@ -4,6 +4,7 @@ import { Fragment } from 'react';
 import { TimeChart } from '@/taillight/chart.jsx';
 import { Loading } from '@/taillight/ui.jsx';
 import { day, slate } from '@/taillight/tokens.js';
+import { yearColor } from '@/lib/futures';
 
 export default function MeetingsView({ meetings, dotPlot, effr }) {
   if (!meetings.length) return <Loading>Fetching the futures path</Loading>;
@@ -39,7 +40,7 @@ function ImpliedPathChart({ meetings, effr, dotPlot }) {
       }]}
       tip={i => (i === 0
         ? { head: 'Now', rows: [['EFFR', `${currentRate.toFixed(3)}%`, true]] }
-        : { head: `Meeting of ${day(meetings[i - 1].date)}`, rows: [['Rate after it', `${allRates[i].toFixed(3)}%`, true], ['Contract', meetings[i - 1].contract]] })} />
+        : { head: `Meeting of ${day(meetings[i - 1].date)}`, rows: [['Rate after it', `${allRates[i].toFixed(3)}%`, true], ['Contract', meetings[i - 1].contract, yearColor(+meetings[i - 1].date.slice(0, 4))]] })} />
   );
 }
 
@@ -62,15 +63,16 @@ function ProbabilityTable({ meetings }) {
           <tbody>
             {meetings.map((m, idx) => {
               const isYearBreak = idx > 0 && m.date.slice(0, 4) !== meetings[idx - 1].date.slice(0, 4);
+              const color = yearColor(+m.date.slice(0, 4)); // the same as in the strip
               const cum = m.cumMoves || 0;
               const postMtgChanged = Math.abs(((m.postMtg ?? 0) - (m.rate ?? 0)) * 100) > 0.5;
 
               return (
                 <Fragment key={m.meeting + m.date}>
-                  {isYearBreak && <tr className="group"><th colSpan={12} scope="colgroup">{m.date.slice(0, 4)}</th></tr>}
+                  {isYearBreak && <tr className="group of-year" style={{ '--code': color }}><th colSpan={12} scope="colgroup">{m.date.slice(0, 4)}</th></tr>}
                   <tr>
                     <th scope="row" style={{ whiteSpace: 'nowrap' }}>{m.meeting}</th>
-                    <td className="dim">{m.contract}</td>
+                    <td style={{ color, fontWeight: 620 }}>{m.contract}</td>
                     {/* Rate going in, and after the meeting (bright if it moves) */}
                     <td className="r">{(m.rate ?? m.impliedRate ?? 0).toFixed(3)}</td>
                     <td className={`r ${postMtgChanged ? 'up' : ''}`}>{(m.postMtg ?? m.impliedRate ?? 0).toFixed(3)}</td>

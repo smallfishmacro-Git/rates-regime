@@ -3,13 +3,13 @@
 import { Fragment, useState } from 'react';
 import { TimeChart } from '@/taillight/chart.jsx';
 import { Chevron, Dialog, Empty, Loading, Note, Signal } from '@/taillight/ui.jsx';
-import { day, slate } from '@/taillight/tokens.js';
+import { alpha, day } from '@/taillight/tokens.js';
+import { MINUS, PLUS, sign, yearColor } from '@/lib/futures';
 
 function fb(bp){if(bp==null)return'—';if(Math.abs(bp)<0.05)return'0.0';return`${bp>0?'+':''}${bp.toFixed(1)}`;}
 function fv(v){if(!v)return'—';if(v>=1e6)return`${(v/1e6).toFixed(1)}M`;if(v>=1e3)return`${Math.round(v/1e3)}K`;return String(v);}
-/** The larger the move, the lighter the ground; the sign and the weight of the figure say which way. */
-function ground(bp,mx){return bp==null||Math.abs(bp)<0.3?undefined:slate(0.05+0.45*Math.min(Math.abs(bp)/(mx||1),1));}
-function tone(bp){return bp==null||Math.abs(bp)<0.3?'dim':bp>0?'up':'down';}
+/** The larger the move, the stronger the ground: green for a plus, red for a minus. */
+function ground(bp,mx){return bp==null||Math.abs(bp)<0.3?undefined:alpha(bp>0?PLUS:MINUS,0.04+0.17*Math.min(Math.abs(bp)/(mx||1),1));}
 
 function ChartPopup({c, onClose, sofr}) {
   const h1y = c.history1y || c.history;
@@ -37,6 +37,7 @@ export default function StripTable({strip,sofrLive,sofrLoading,currentSOFR}) {
   if(!strip?.length)return sofrLoading?<Loading>Fetching the SOFR futures from Yahoo Finance</Loading>:<Empty title="No futures to show">Yahoo Finance sent no contracts.</Empty>;
 
   const all=strip.flatMap(g=>g.contracts);
+  const colorOf=c=>yearColor(strip.find(g=>g.contracts.includes(c))?.year);
   const chartC=all.find(c=>c.ticker===chartT);
   const sofr0=currentSOFR||all[0]?.impRate||3.63;
   const termC=all.reduce((b,c)=>(!b||c.impRate>b.impRate?c:b),null);
@@ -47,32 +48,32 @@ export default function StripTable({strip,sofrLive,sofrLoading,currentSOFR}) {
   const m1m=Math.max(5,...all.map(c=>Math.abs(c.bp1m??0)));
   const mCut=Math.max(1,...all.map(c=>Math.abs((sofr0-c.impRate)*100)));
   const mVol=Math.max(1,...all.map(c=>c.volume||0));
-  const cell=(bp,mx)=><td className={`r ${tone(bp)} move`}><span style={{background:ground(bp,mx)}}>{fb(bp)}</span></td>;
+  const cell=(bp,mx)=><td className={`r move ${sign(bp,0.3)}`}><span style={{background:ground(bp,mx)}}>{fb(bp)}</span></td>;
 
   return(
     <div>
-      {chartC&&<ChartPopup c={chartC} onClose={()=>setChartT(null)} sofr={sofr0}/>}
+      {chartC&&<div className="of-year" style={{'--code':colorOf(chartC)}}><ChartPopup c={chartC} onClose={()=>setChartT(null)} sofr={sofr0}/></div>}
       <div className="tl-sec-head">
         <h3 className="tl-h3">SOFR strip <span className="tl-sub">{all.length} contracts</span></h3>
         <Signal kind={sofrLoading?'busy':sofrLive?'on':'ring'}>{sofrLoading?'Loading':sofrLive?'Live from Yahoo':'Fallback figures'}</Signal>
       </div>
-      <p className="tl-body" style={{marginBottom:10}}>Terminal <b className="tl-num">{terminal.toFixed(3)}%</b> in {termC?.ticker}{termC?.label?`, ${termC.label}`:''}: <b className="tl-num">{parseFloat(termSp)>0?'+':''}{termSp}bp</b> from the spot.</p>
+      <p className="tl-body" style={{marginBottom:10}}>Terminal <b className="tl-num">{terminal.toFixed(3)}%</b> in <b style={{color:colorOf(termC)}}>{termC?.ticker}</b>{termC?.label?`, ${termC.label}`:''}: <b className={`tl-num ${sign(termSp)}`}>{parseFloat(termSp)>0?'+':''}{termSp}bp</b> from the spot.</p>
       <div className="tl-scroll" style={{maxHeight:470}}>
-        <table className="tl-table stick tight">
+        <table className="tl-table stick tight strip">
           <thead><tr>
             {['Contract','Last price','Implied rate','To spot','1 day','5 days','1 month','Volume'].map((h,i)=><th key={h} scope="col" className={i>0?'r':undefined}>{h}</th>)}<th aria-label="Chart" />
           </tr></thead>
           <tbody>
             {strip.map(group=>(
               <Fragment key={group.year}>
-                <tr className="group"><th colSpan={9} scope="colgroup">{group.year}</th></tr>
+                <tr className="group of-year" style={{'--code':yearColor(group.year)}}><th colSpan={9} scope="colgroup">{group.year}</th></tr>
                 {group.contracts.map(c=>{
                   const bps=(c.impRate-sofr0)*100;
                   const hasChart=(c.history1y||c.history)&&(c.history1y||c.history).length>5;
                   const volPct=mVol>0?((c.volume||0)/mVol)*100:0;
                   return(
-                    <tr key={c.ticker} className={`${hasChart?'pick':''} ${c===termC?'lit':''}`} onClick={()=>hasChart&&setChartT(c.ticker)}>
-                      <th scope="row" style={{whiteSpace:'nowrap'}}>{hasChart?<button type="button" style={{fontWeight:'inherit'}} aria-label={`${c.ticker}, one-year chart`}>{c.ticker}</button>:c.ticker}<span className="tl-sub" style={{marginLeft:9}}>{c.label||c.month}</span></th>
+                    <tr key={c.ticker} className={`rail of-year ${hasChart?'pick':''} ${c===termC?'lit':''}`} style={{'--code':yearColor(group.year)}} onClick={()=>hasChart&&setChartT(c.ticker)}>
+                      <th scope="row" style={{whiteSpace:'nowrap'}}>{hasChart?<button type="button" style={{fontWeight:'inherit'}} aria-label={`${c.ticker}, one-year chart`}>{c.ticker}</button>:c.ticker}<span className="tl-sub month">{c.label||c.month}</span></th>
                       <td className="r">{c.lastPx?.toFixed(3)||'—'}</td>
                       <td className="r up">{c.impRate?.toFixed(3)||'—'}</td>
                       {cell(bps,mCut)}{cell(c.bp1d,m1d)}{cell(c.bp5d,m5d)}{cell(c.bp1m,m1m)}
